@@ -1,0 +1,3076 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>아스피린 대량생산 4단계 연속 공정 제어 시뮬레이터</title>
+    <style>
+:root {
+  --bg: #f4f7f8;
+  --surface: #ffffff;
+  --surface-strong: #eef4f5;
+  --ink: #172126;
+  --muted: #60727a;
+  --line: #d7e1e5;
+  --accent: #0d8f8a;
+  --accent-dark: #086b70;
+  --stable: #1f9d67;
+  --warn: #d9821f;
+  --danger: #c9342f;
+  --neutral: #52616b;
+  --shadow: 0 18px 50px rgba(23, 33, 38, 0.09);
+}
+
+/* Base */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app-shell {
+  width: min(1540px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 22px 0 34px;
+}
+
+.topbar,
+.workspace,
+.process-area,
+.control-console,
+.report-modal {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  line-height: 1.22;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-size: 1.05rem;
+}
+
+h3 {
+  margin-bottom: 8px;
+  font-size: 1.03rem;
+}
+
+/* Shared Controls */
+
+.system-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.timebox {
+  min-width: 94px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+}
+
+.timebox span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.timebox strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.03rem;
+}
+
+.btn,
+.icon-btn,
+.text-btn {
+  border: 0;
+  cursor: pointer;
+}
+
+.btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn.ghost {
+  background: #f7fafb;
+}
+
+.btn.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* App Shell */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  align-items: start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #f8fbfc;
+}
+
+.app-tabs {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.tab-btn {
+  min-width: 118px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* Simulator Layout */
+
+.process-area,
+.control-console {
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.process-area {
+  align-self: start;
+  height: max-content;
+}
+
+.setup-panel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.4fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfc;
+}
+
+.setup-panel p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.setup-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.setup-controls label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.setup-controls span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.setup-controls input,
+.setup-controls select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 900;
+}
+
+/* Status Pills */
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.section-head.compact {
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.status-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.status-pill,
+.unit-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #eef2f4;
+  color: var(--neutral);
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.status-pill.stable,
+.unit-badge.stable {
+  background: #e7f7ef;
+  color: var(--stable);
+}
+
+.status-pill.warn,
+.unit-badge.warn {
+  background: #fff3df;
+  color: var(--warn);
+}
+
+.status-pill.danger,
+.unit-badge.danger {
+  background: #fde9e8;
+  color: var(--danger);
+}
+
+/* Process Flow */
+
+.pipeline {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 44px minmax(130px, 1fr) 44px minmax(130px, 1fr) 44px minmax(130px, 1fr);
+  align-items: stretch;
+  gap: 6px;
+}
+
+.unit-card {
+  position: relative;
+  min-height: 184px;
+  padding: 11px 11px 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbfb 100%);
+}
+
+.unit-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 8px 0 0 8px;
+  background: var(--stable);
+}
+
+.unit-card.warn::before {
+  background: var(--warn);
+}
+
+.unit-card.danger::before {
+  background: var(--danger);
+}
+
+.unit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.unit-no {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.unit-card p {
+  min-height: 0;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.34;
+}
+
+.unit-data {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.unit-data div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.unit-data dt {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.unit-data dd {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.gauge {
+  position: absolute;
+  right: 11px;
+  bottom: 11px;
+  left: 11px;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7edf0;
+}
+
+.gauge span {
+  display: block;
+  width: 50%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--stable);
+  transition: width 240ms ease, background 240ms ease;
+}
+
+.pipe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 184px;
+  color: var(--accent-dark);
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.pipe::before {
+  content: "";
+  position: absolute;
+  top: 49%;
+  right: 0;
+  left: 0;
+  height: 7px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #9ed7d3 0, #9ed7d3 16px, #d5efed 16px, #d5efed 28px);
+  animation: flowMove 900ms linear infinite;
+}
+
+.pipe span {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 5px 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.pipe span small,
+.pipe span strong {
+  display: block;
+}
+
+.pipe span small {
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+
+.pipe span strong {
+  margin-top: 2px;
+  color: var(--accent-dark);
+  font-size: 0.68rem;
+  line-height: 1.15;
+}
+
+@keyframes flowMove {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 28px 0;
+  }
+}
+
+.metrics-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.metric {
+  min-height: 82px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.metric span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.metric strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 1.22rem;
+}
+
+/* Control Console */
+
+.control-console {
+  align-self: start;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.slider-group {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+
+.control-console > .slider-group:nth-of-type(2) {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.slider-group label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.slider-group label span {
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.slider-group label strong {
+  min-width: 62px;
+  font-size: 0.84rem;
+  text-align: right;
+  color: var(--accent-dark);
+}
+
+.slider-group input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.slider-group p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.32;
+}
+
+.target-panel,
+.model-panel,
+.alarm-panel {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfc;
+}
+
+.operations-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.operations-grid .target-panel,
+.operations-grid .model-panel,
+.operations-grid .alarm-panel {
+  margin-top: 0;
+}
+
+/* Operations Panels */
+
+.interlock-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid #f1c7c5;
+  border-radius: 8px;
+  background: #fff8f7;
+}
+
+.interlock-inline p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.interlock-inline .btn {
+  min-height: 32px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+
+.model-panel ul,
+.report-section ul {
+  padding-left: 18px;
+  margin: 6px 0 0;
+}
+
+.model-panel li {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.target-list,
+.event-checklist {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-checklist ul {
+  display: grid;
+  gap: 5px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.target-list li,
+.event-checklist li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.target-list li.ok,
+.event-checklist li.ok {
+  border-color: #bfe6d1;
+  background: #f0fbf5;
+  color: var(--stable);
+}
+
+.target-list li.warn,
+.event-checklist li.warn {
+  border-color: #f3d6ad;
+  background: #fff8ed;
+  color: var(--warn);
+}
+
+.target-list strong,
+.event-checklist strong {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.checklist-title,
+.checklist-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.text-btn {
+  padding: 0;
+  background: transparent;
+  color: var(--accent-dark);
+  font-weight: 900;
+}
+
+.alarm-log {
+  display: grid;
+  gap: 6px;
+  max-height: 118px;
+  overflow: auto;
+}
+
+.alarm-item {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--neutral);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.32;
+}
+
+.alarm-item.warn {
+  border-left-color: var(--warn);
+}
+
+.alarm-item.danger {
+  border-left-color: var(--danger);
+}
+
+.alarm-item strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+/* Report Modal */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(11, 20, 24, 0.42);
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.report-modal {
+  position: relative;
+  z-index: 1001;
+  width: min(860px, 100%);
+  max-height: min(760px, calc(100vh - 44px));
+  overflow: auto;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #edf3f4;
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.report-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfc;
+}
+
+.report-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.report-card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.2rem;
+}
+
+.report-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.report-section p,
+.report-section li {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.feedback-list {
+  display: grid;
+  gap: 8px;
+}
+
+.concept-feedback {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.concept-feedback article {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfc;
+}
+
+.concept-feedback h4 {
+  margin: 0 0 6px;
+  font-size: 0.94rem;
+}
+
+.concept-feedback ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.concept-feedback li {
+  font-size: 0.86rem;
+  line-height: 1.58;
+}
+
+.concept-feedback strong {
+  color: var(--ink);
+}
+
+.operation-record,
+.event-evaluation {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.record-card {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfc;
+}
+
+.record-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.record-card strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 1.02rem;
+}
+
+.student-text {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfc;
+}
+
+/* Learning And Flow Tabs */
+
+.learning-layout {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fbfc;
+  box-shadow: var(--shadow);
+}
+
+.learning-hero {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.learning-hero p:last-child {
+  margin-bottom: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.learning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.lesson-card {
+  min-height: 190px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.lesson-card p,
+.lesson-card li {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.lesson-card ul,
+.lesson-card ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+
+.formula {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #cfe1e2;
+  border-radius: 8px;
+  background: #f2faf9;
+  color: var(--accent-dark);
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.formula.math {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: "Cambria Math", "Times New Roman", "Noto Serif KR", serif;
+  font-size: 1.03rem;
+  line-height: 1.55;
+}
+
+.frac {
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  align-items: center;
+  min-width: 38px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.frac .num {
+  padding: 0 5px 2px;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.frac .den {
+  padding: 2px 5px 0;
+}
+
+.formula sub,
+.formula sup,
+.lesson-card sub,
+.lesson-card sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.formula sup .frac {
+  min-width: 30px;
+  font-size: 0.9em;
+  transform: translateY(-0.05em);
+}
+
+.note {
+  margin-top: 10px;
+  margin-bottom: 0;
+  font-size: 0.82rem;
+}
+
+.term-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.term-list div {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfc;
+}
+
+.term-list dt {
+  color: var(--accent-dark);
+  font-weight: 900;
+}
+
+.term-list dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.glossary-card {
+  grid-column: 1 / -1;
+}
+
+.table-wrap {
+  width: 100%;
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.model-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.88rem;
+}
+
+.model-table th,
+.model-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.model-table th {
+  background: #eefafa;
+  color: var(--accent-dark);
+  font-weight: 900;
+}
+
+.model-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.model-table td {
+  color: var(--muted);
+}
+
+.inquiry-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.inquiry-flow article,
+.inquiry-card,
+.inquiry-record {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.inquiry-flow article {
+  padding: 14px;
+}
+
+.inquiry-flow strong {
+  display: block;
+  color: var(--accent-dark);
+  font-size: 0.96rem;
+}
+
+.inquiry-flow p,
+.inquiry-card p,
+.inquiry-card li,
+.inquiry-record p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.62;
+}
+
+.inquiry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.inquiry-card {
+  padding: 16px;
+}
+
+.inquiry-card h3,
+.inquiry-record h3 {
+  margin-top: 0;
+}
+
+.inquiry-card .question {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.inquiry-card ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+
+.inquiry-record {
+  margin-top: 14px;
+  padding: 16px;
+}
+
+.flow-figure {
+  margin: 14px 0 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.flow-figure img,
+.flow-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f4f7f8;
+}
+
+.flow-figure figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 1180px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .control-console {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 980px) {
+  .topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .system-panel {
+    justify-content: flex-start;
+  }
+
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+
+  .control-console,
+  .operations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .control-console > .slider-group {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+
+  .control-console > .slider-group:nth-of-type(2) {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .unit-card,
+  .pipe {
+    min-height: auto;
+  }
+
+  .unit-card {
+    padding-bottom: 42px;
+  }
+
+  .pipe {
+    height: 54px;
+  }
+
+  .pipe::before {
+    top: 22px;
+  }
+
+  .metrics-grid,
+  .report-grid,
+  .concept-feedback,
+  .operation-record,
+  .event-evaluation {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .setup-panel,
+  .setup-controls,
+  .learning-grid,
+  .inquiry-flow,
+  .inquiry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .model-table {
+    min-width: 620px;
+  }
+
+  .term-list div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 620px) {
+  .app-shell {
+    width: min(100% - 20px, 1540px);
+    padding-top: 10px;
+  }
+
+  .topbar,
+  .workspace,
+  .process-area,
+  .control-console {
+    padding: 12px;
+  }
+
+  .workspace {
+    gap: 12px;
+  }
+
+  .system-panel .btn {
+    flex: 1 1 calc(50% - 8px);
+  }
+
+  .app-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .tab-btn {
+    min-width: 0;
+  }
+
+  .timebox {
+    flex: 1 1 100%;
+  }
+
+  .section-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .status-strip {
+    justify-content: flex-start;
+  }
+
+  .metrics-grid,
+  .report-grid,
+  .concept-feedback,
+  .operation-record,
+  .event-evaluation {
+    grid-template-columns: 1fr;
+  }
+
+  .interlock-inline {
+    grid-template-columns: 1fr;
+  }
+
+  .interlock-inline .btn {
+    width: 100%;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Chemical Engineering Scale-up Lab</p>
+          <h1>아스피린 대량생산 4단계 연속 공정 제어 시뮬레이터</h1>
+        </div>
+        <div class="system-panel" aria-label="시뮬레이션 시스템 제어">
+          <div class="timebox">
+            <span>공정 시간</span>
+            <strong id="elapsedTime">00 h</strong>
+          </div>
+          <button class="btn primary" id="startBtn" type="button">시작</button>
+          <button class="btn" id="pauseBtn" type="button">일시정지</button>
+          <button class="btn" id="stopBtn" type="button">종료</button>
+          <button class="btn ghost" id="resetBtn" type="button">초기화</button>
+        </div>
+      </header>
+
+      <nav class="app-tabs" aria-label="앱 화면 선택">
+        <button class="tab-btn active" type="button" data-tab="simulator">시뮬레이터</button>
+        <button class="tab-btn" type="button" data-tab="learning">학습</button>
+        <button class="tab-btn" type="button" data-tab="inquiry">탐구</button>
+        <button class="tab-btn" type="button" data-tab="flow">상세 흐름도</button>
+      </nav>
+
+      <section class="tab-panel active" id="simulatorTab">
+        <main class="workspace">
+          <section class="setup-panel" aria-labelledby="setupTitle">
+            <div>
+              <p class="eyebrow">Scale-up Setup</p>
+              <h2 id="setupTitle">초기 설비 조건</h2>
+            </div>
+            <div class="setup-controls">
+              <label>
+                목표 생산량
+                <span><input id="targetAmount" type="number" min="10" max="50000" step="10" value="1000" /> kg</span>
+              </label>
+              <label>
+                반응기 부피
+                <span><input id="reactorVolume" type="number" min="100" max="100000" step="100" value="5000" /> L</span>
+              </label>
+              <label>
+                운전 배속
+                <span>
+                  <select id="simSpeed">
+                    <option value="1">1x</option>
+                    <option value="2">2x</option>
+                    <option value="4">4x</option>
+                  </select>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <div class="metrics-grid" aria-label="누적 공정 성과">
+            <div class="metric"><span>누적 아스피린 생산량</span><strong id="totalProduct">0 g</strong></div>
+            <div class="metric"><span>실시간 수율</span><strong id="currentYield">0.0 %</strong></div>
+            <div class="metric"><span>안전 운전 비율</span><strong id="safeRatio">100 %</strong></div>
+            <div class="metric"><span>병목 장치</span><strong id="bottleneck">없음</strong></div>
+          </div>
+
+          <section class="process-area" aria-labelledby="processTitle">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">PFD Monitor</p>
+                <h2 id="processTitle">4단계 연속 공정 흐름도</h2>
+              </div>
+              <div class="status-strip">
+                <span id="runState" class="status-pill neutral">대기</span>
+                <span id="activeEvent" class="status-pill neutral">이벤트 없음</span>
+              </div>
+            </div>
+
+            <div class="pipeline" aria-label="아스피린 연속 공정 파이프라인">
+              <article class="unit-card" id="unit-reactor">
+                <div class="unit-top">
+                  <span class="unit-no">01</span>
+                  <span class="unit-badge" data-unit-status="reactor">Stable</span>
+                </div>
+                <h3>반응기</h3>
+                <p>살리실산과 아세트산무수물의 에스테르화, Arrhenius 속도식과 발열 열수지 반영</p>
+                <dl class="unit-data">
+                  <div><dt>온도</dt><dd id="reactorTemp">70.0 ℃</dd></div>
+                  <div><dt>부하</dt><dd id="reactorLoad">52 %</dd></div>
+                  <div><dt>전환율</dt><dd id="conversion">71 %</dd></div>
+                </dl>
+                <div class="gauge"><span id="reactorGauge"></span></div>
+              </article>
+
+              <div class="pipe"><span id="flow1"><small>반응 혼합물</small><strong>0.0 kg/h</strong></span></div>
+
+              <article class="unit-card" id="unit-crystallizer">
+                <div class="unit-top">
+                  <span class="unit-no">02</span>
+                  <span class="unit-badge" data-unit-status="crystallizer">Stable</span>
+                </div>
+                <h3>결정화기</h3>
+                <p>냉각에 따른 용해도 감소, 과포화, 결정 생성 병목 반영</p>
+                <dl class="unit-data">
+                  <div><dt>온도</dt><dd id="crystalTemp">42.0 ℃</dd></div>
+                  <div><dt>부하</dt><dd id="crystalLoad">48 %</dd></div>
+                  <div><dt>결정화</dt><dd id="crystalYield">76 %</dd></div>
+                </dl>
+                <div class="gauge"><span id="crystalGauge"></span></div>
+              </article>
+
+              <div class="pipe"><span id="flow2"><small>결정 섞인 액체</small><strong>0.0 kg/h</strong></span></div>
+
+              <article class="unit-card" id="unit-filter">
+                <div class="unit-top">
+                  <span class="unit-no">03</span>
+                  <span class="unit-badge" data-unit-status="filter">Stable</span>
+                </div>
+                <h3>여과기</h3>
+                <p>Darcy 법칙 기반 여과 플럭스, 케이크 저항, 막힘 이벤트 반영</p>
+                <dl class="unit-data">
+                  <div><dt>압력</dt><dd id="filterPressure">54 kPa</dd></div>
+                  <div><dt>부하</dt><dd id="filterLoad">50 %</dd></div>
+                  <div><dt>케이크 저항</dt><dd id="cakeResistance">1.00</dd></div>
+                </dl>
+                <div class="gauge"><span id="filterGauge"></span></div>
+              </article>
+
+              <div class="pipe"><span id="flow3"><small>물기 있는 결정</small><strong>0.0 kg/h</strong></span></div>
+
+              <article class="unit-card" id="unit-dryer">
+                <div class="unit-top">
+                  <span class="unit-no">04</span>
+                  <span class="unit-badge" data-unit-status="dryer">Stable</span>
+                </div>
+                <h3>건조기</h3>
+                <p>1차 속도식 기반 수분 제거, 과열·과건조 품질 손실 반영</p>
+                <dl class="unit-data">
+                  <div><dt>온도</dt><dd id="dryerTemp">64.0 ℃</dd></div>
+                  <div><dt>부하</dt><dd id="dryerLoad">46 %</dd></div>
+                  <div><dt>수분</dt><dd id="moisture">8.0 %</dd></div>
+                </dl>
+                <div class="gauge"><span id="dryerGauge"></span></div>
+              </article>
+            </div>
+
+            <div class="operations-grid" aria-label="공정 운전 보조 패널">
+              <section class="target-panel" aria-labelledby="targetTitle">
+                <h2 id="targetTitle">운전 목표</h2>
+                <ul id="targetList" class="target-list"></ul>
+              </section>
+
+              <section class="model-panel" aria-labelledby="modelTitle">
+                <h2 id="modelTitle">모델 계산 핵심</h2>
+                <ul>
+                  <li><strong>반응속도:</strong> Arrhenius 식</li>
+                  <li><strong>투입비:</strong> 제한 반응물과 이론 생산량 결정</li>
+                  <li><strong>전환율:</strong> 체류시간 기반 1차 근사</li>
+                  <li><strong>열수지:</strong> 정규화된 반응열·냉각열 차이</li>
+                  <li><strong>여과:</strong> 압력차와 저항의 균형</li>
+                  <li><strong>건조:</strong> 건조 부족과 과건조 품질 손실 균형</li>
+                </ul>
+              </section>
+
+              <section class="alarm-panel" aria-labelledby="alarmTitle">
+                <div class="section-head compact">
+                  <h2 id="alarmTitle">이벤트 및 경고</h2>
+                  <button id="clearLogBtn" class="text-btn" type="button">로그 지우기</button>
+                </div>
+                <div class="interlock-inline" aria-label="비상 냉각 인터록">
+                  <p id="interlockHint">반응기 부하 100% 또는 150℃ 이상이면 인터록이 작동합니다.</p>
+                  <button class="btn danger" id="coolantBtn" type="button" disabled>비상 냉각수</button>
+                </div>
+                <div id="eventChecklist" class="event-checklist" aria-live="polite"></div>
+                <div id="alarmLog" class="alarm-log" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <aside class="control-console" aria-labelledby="controlTitle">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Control Console</p>
+                <h2 id="controlTitle">공정 제어 콘솔</h2>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <label for="feedRate"><span>원료 유입 속도</span><strong id="feedRateValue">55 kg/h</strong></label>
+              <input id="feedRate" type="range" min="0" max="100" step="1" value="55" />
+              <p>처리량과 반응기 체류시간을 동시에 바꿉니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="coolingFlow"><span>반응기 냉각수 유량</span><strong id="coolingFlowValue">62 %</strong></label>
+              <input id="coolingFlow" type="range" min="0" max="100" step="1" value="62" />
+              <p>발열 반응에서 제거되는 열량을 조절합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="catalystLoading"><span>촉매 투입량</span><strong id="catalystLoadingValue">45 %</strong></label>
+              <input id="catalystLoading" type="range" min="0" max="100" step="1" value="45" />
+              <p>반응속도를 높이지만 과도하면 반응열과 부반응 위험도 증가합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="reactantRatio"><span>아세트산무수물 투입비</span><strong id="reactantRatioValue">1.08 eq</strong></label>
+              <input id="reactantRatio" type="range" min="80" max="140" step="1" value="108" />
+              <p>살리실산 1 mol 대비 아세트산무수물 당량을 조절합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="coolingRate"><span>결정화기 냉각 속도</span><strong id="coolingRateValue">58 %</strong></label>
+              <input id="coolingRate" type="range" min="0" max="100" step="1" value="58" />
+              <p>용해도 감소와 과포화 형성 속도를 제어합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="filterPressureControl"><span>여과 압력</span><strong id="filterPressureValue">54 %</strong></label>
+              <input id="filterPressureControl" type="range" min="0" max="100" step="1" value="54" />
+              <p>여과 속도를 높이지만 케이크 저항 누적도 증가합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="dryerAirTemp"><span>건조기 열풍 온도</span><strong id="dryerAirTempValue">68 ℃</strong></label>
+              <input id="dryerAirTemp" type="range" min="40" max="100" step="1" value="68" />
+              <p>잔류 수분을 낮추지만 82℃ 이상 또는 3% 미만 과건조에서는 품질 손실이 커집니다.</p>
+            </div>
+          </aside>
+        </main>
+      </section>
+
+      <section class="tab-panel" id="learningTab" aria-labelledby="learningTitle">
+        <main class="learning-layout">
+          <section class="learning-hero">
+            <p class="eyebrow">Concept Notes</p>
+            <h2 id="learningTitle">아스피린 합성과 연속 공정 이해</h2>
+            <p>시뮬레이터의 숫자가 어떤 화학·공학 개념을 뜻하는지, 반응식과 공정 계산식 중심으로 정리한 학습 화면입니다.</p>
+          </section>
+
+          <div class="learning-grid">
+            <article class="lesson-card">
+              <h3>1. 아스피린 합성 반응</h3>
+              <p>아스피린은 살리실산의 페놀성 -OH가 아세트산무수물에 의해 아세틸화되어 생성됩니다. 부산물로 아세트산이 생기며, 반응은 산 촉매 조건에서 더 빠르게 진행됩니다.</p>
+              <div class="formula math">
+                <span>C<sub>7</sub>H<sub>6</sub>O<sub>3</sub></span>
+                <span>+</span>
+                <span>(CH<sub>3</sub>CO)<sub>2</sub>O</span>
+                <span>→</span>
+                <span>C<sub>9</sub>H<sub>8</sub>O<sub>4</sub></span>
+                <span>+</span>
+                <span>CH<sub>3</sub>COOH</span>
+              </div>
+              <p class="note">살리실산 1 mol과 아세트산무수물 1 mol이 반응하여 아스피린 1 mol을 만든다고 두는 1:1:1 물질수지가 기본입니다. mol은 입자 수를 세는 화학량 단위입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>2. 물질의 특성</h3>
+              <p>공정 설계에서는 물질의 상태, 용해도, 반응성, 열안정성을 함께 봅니다. 아스피린은 냉각 시 결정으로 분리하기 좋지만, 수분과 고온 조건에서는 가수분해가 일어날 수 있습니다.</p>
+              <ul>
+                <li>살리실산 C<sub>7</sub>H<sub>6</sub>O<sub>3</sub>: 고체 원료, 제한 반응물이 될 수 있음</li>
+                <li>아세트산무수물 C<sub>4</sub>H<sub>6</sub>O<sub>3</sub>: 액체 원료, 물과 반응하므로 수분 관리 필요</li>
+                <li>아스피린 C<sub>9</sub>H<sub>8</sub>O<sub>4</sub>: 결정화·여과·건조로 분리하는 목표 생성물</li>
+                <li>아세트산 CH<sub>3</sub>COOH: 모액으로 제거되는 부산물</li>
+              </ul>
+            </article>
+
+            <article class="lesson-card">
+              <h3>3. 4단계 연속 공정이 필요한 이유</h3>
+              <p>반응기에서 아스피린이 생성되어도 곧바로 최종 제품이 되지는 않습니다. 반응 혼합물에는 미반응 원료, 부산물, 용매, 수분이 함께 존재하므로 분리·정제·건조가 필요합니다.</p>
+              <ol>
+                <li>반응기: 목표 물질을 생성한다.</li>
+                <li>결정화기: 용액 속 생성물을 고체 결정으로 만든다.</li>
+                <li>여과기: 결정과 모액을 분리한다.</li>
+                <li>건조기: 잔류 수분을 줄여 최종 제품을 만든다.</li>
+              </ol>
+            </article>
+
+            <article class="lesson-card">
+              <h3>4. 물질수지와 수율</h3>
+              <p>살리실산과 아세트산무수물의 몰 유량을 비교해 더 적은 쪽을 제한 반응물로 둡니다. 제한 반응물 기준 이론 생산량과 실제 생산량을 비교하면 수율을 얻습니다.</p>
+              <div class="formula math">
+                <span>n<sub>SA</sub></span>
+                <span>=</span>
+                <span class="frac"><span class="num">m<sub>SA</sub></span><span class="den">138.12</span></span>
+                <span>,</span>
+                <span>n<sub>AA</sub></span>
+                <span>=</span>
+                <span class="frac"><span class="num">m<sub>AA</sub></span><span class="den">102.09</span></span>
+              </div>
+              <div class="formula math">
+                <span>n<sub>limiting</sub></span>
+                <span>=</span>
+                <span>min(n<sub>SA</sub>, n<sub>AA</sub>)</span>
+              </div>
+              <div class="formula math">
+                <span>m<sub>aspirin,theory</sub></span>
+                <span>=</span>
+                <span>n<sub>limiting</sub></span>
+                <span>×</span>
+                <span>180.16</span>
+              </div>
+              <div class="formula math">
+                <span>수율(%)</span>
+                <span>=</span>
+                <span class="frac"><span class="num">m<sub>aspirin,actual</sub></span><span class="den">m<sub>aspirin,theory</sub></span></span>
+                <span>×</span>
+                <span>100</span>
+              </div>
+              <p class="note">SA는 salicylic acid(살리실산), AA는 acetic anhydride(아세트산무수물), m은 질량, n은 몰수입니다. 138.12, 102.09, 180.16은 각각 살리실산·아세트산무수물·아스피린의 몰질량(g/mol)입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>5. 반응속도식</h3>
+              <p>온도가 높아지면 활성화에너지를 넘는 분자 비율이 증가해 반응속도상수 k가 커집니다. 그러나 대량 공정에서는 온도 상승이 반응 촉진과 열폭주 위험을 동시에 가져옵니다.</p>
+              <div class="formula math">
+                <span>k</span>
+                <span>=</span>
+                <span>A</span>
+                <span>e<sup>-<span class="frac"><span class="num">E<sub>a</sub></span><span class="den">RT</span></span></sup></span>
+              </div>
+              <div class="formula math">
+                <span>r<sub>A</sub></span>
+                <span>=</span>
+                <span>k</span>
+                <span>·</span>
+                <span>C<sub>SA</sub></span>
+                <span>·</span>
+                <span>C<sub>AA</sub></span>
+              </div>
+              <p class="note">Arrhenius는 온도와 반응속도상수의 관계식입니다. k는 반응속도상수, A는 빈도인자, e는 자연상수, E<sub>a</sub>는 활성화에너지, R은 기체상수, T는 절대온도(K), r<sub>A</sub>는 반응속도, C는 농도입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>6. 전환율</h3>
+              <p>전환율 X는 제한 반응물 중 실제 반응한 비율입니다. 연속 반응기에서는 공급량이 커질수록 체류시간 τ가 짧아져 전환율이 낮아질 수 있습니다.</p>
+              <div class="formula math">
+                <span>X</span>
+                <span>=</span>
+                <span class="frac"><span class="num">n<sub>in</sub> - n<sub>out</sub></span><span class="den">n<sub>in</sub></span></span>
+              </div>
+              <div class="formula math">
+                <span>τ</span>
+                <span>=</span>
+                <span class="frac"><span class="num">V</span><span class="den">F</span></span>
+              </div>
+              <div class="formula math">
+                <span>X</span>
+                <span>=</span>
+                <span>1</span>
+                <span>-</span>
+                <span>e<sup>-kτ</sup></span>
+              </div>
+              <p class="note">X는 전환율, n<sub>in</sub>은 들어온 몰수, n<sub>out</sub>은 반응하지 않고 나간 몰수, τ는 체류시간, V는 반응기 부피, F는 유량입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>7. 열수지와 냉각</h3>
+              <p>발열 반응에서는 생성되는 열과 제거되는 열의 균형이 핵심입니다. 스케일업하면 부피는 크게 증가하지만 열을 빼내는 표면적은 상대적으로 덜 증가하여 냉각이 어려워집니다.</p>
+              <div class="formula math">
+                <span>ρC<sub>p</sub>V</span>
+                <span>·</span>
+                <span class="frac"><span class="num">dT</span><span class="den">dt</span></span>
+                <span>=</span>
+                <span>Q<sub>reaction</sub></span>
+                <span>-</span>
+                <span>Q<sub>removed</sub></span>
+                <span>-</span>
+                <span>Q<sub>loss</sub></span>
+              </div>
+              <div class="formula math">
+                <span>Q<sub>reaction</sub></span>
+                <span>=</span>
+                <span>-ΔH<sub>rxn</sub></span>
+                <span>·</span>
+                <span>r</span>
+                <span>·</span>
+                <span>V</span>
+              </div>
+              <div class="formula math">
+                <span>Q<sub>removed</sub></span>
+                <span>=</span>
+                <span>U</span>
+                <span>·</span>
+                <span>A</span>
+                <span>·</span>
+                <span>(T<sub>reactor</sub> - T<sub>coolant</sub>)</span>
+              </div>
+              <p class="note">ρ는 밀도, C<sub>p</sub>는 비열, dT/dt는 시간에 따른 온도 변화율입니다. Q는 열량 또는 열전달률, U는 총괄열전달계수, A는 열전달 면적입니다. 이 앱은 실제 설계 단위계 대신 교육용 정규화 열수지 지표로 온도 변화를 계산하며, 냉각수 유량을 높이면 U 또는 유효 열전달이 증가한 것으로 모델링했습니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>8. 결정화</h3>
+              <p>결정화는 용해도보다 실제 농도가 커지는 과포화 상태에서 일어납니다. 냉각은 과포화를 만들지만, 너무 급격한 냉각은 미세 결정과 점도 상승을 유발해 여과 병목으로 이어질 수 있습니다.</p>
+              <div class="formula math">
+                <span>S</span>
+                <span>=</span>
+                <span class="frac"><span class="num">C</span><span class="den">C<sub>sat</sub>(T)</span></span>
+              </div>
+              <div class="formula math">
+                <span>S &gt; 1</span>
+                <span>이면 과포화, 결정 성장 가능</span>
+              </div>
+              <div class="formula math">
+                <span>결정화율</span>
+                <span>∝</span>
+                <span>max(C - C<sub>sat</sub>(T), 0)</span>
+              </div>
+              <p class="note">S는 supersaturation ratio(과포화비), C는 반응기 출력량에서 추정한 생성물 농도 지표, C<sub>sat</sub>(T)는 해당 온도에서의 포화 농도입니다. 앱에서는 실제 용해도 데이터표 대신 온도가 낮아질수록 C<sub>sat</sub>가 감소하는 교육용 근사식을 사용했습니다. ∝는 “비례한다”는 뜻입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>9. 여과와 Darcy 법칙</h3>
+              <p>여과는 압력차로 액체를 통과시키고 고체 결정을 붙잡는 과정입니다. 필터 위에 쌓이는 결정층을 필터 케이크라고 하며, 케이크가 두꺼워질수록 저항이 커집니다.</p>
+              <div class="formula math">
+                <span>J</span>
+                <span>=</span>
+                <span class="frac"><span class="num">ΔP</span><span class="den">μ(R<sub>m</sub> + R<sub>c</sub>)</span></span>
+              </div>
+              <div class="formula math">
+                <span>R<sub>c</sub></span>
+                <span>=</span>
+                <span class="frac"><span class="num">α · m<sub>cake</sub></span><span class="den">A<sub>filter</sub></span></span>
+              </div>
+              <p class="note">Darcy 법칙은 다공성 층을 지나는 유체 흐름을 설명합니다. J는 여과 플럭스, ΔP는 압력차, μ는 점도, R<sub>m</sub>은 여재 저항, R<sub>c</sub>는 필터 케이크 저항, α는 케이크의 비저항, A<sub>filter</sub>는 여과 면적입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>10. 건조와 최종 품질</h3>
+              <p>여과된 결정에는 수분과 잔류 모액이 남아 있습니다. 건조는 이를 제거하는 단계입니다. 온도를 높이면 건조 속도는 빨라지지만, 지나친 열이나 너무 낮은 잔류 수분은 제품 품질 저하를 만들 수 있습니다.</p>
+              <div class="formula math">
+                <span class="frac"><span class="num">dM</span><span class="den">dt</span></span>
+                <span>=</span>
+                <span>-k<sub>d</sub>(M - M<sub>eq</sub>)</span>
+              </div>
+              <div class="formula math">
+                <span>M(t)</span>
+                <span>=</span>
+                <span>M<sub>eq</sub></span>
+                <span>+</span>
+                <span>(M<sub>0</sub> - M<sub>eq</sub>)</span>
+                <span>e<sup>-k<sub>d</sub>t</sup></span>
+              </div>
+              <p class="note">M은 수분 함량, M<sub>0</sub>는 초기 수분, M<sub>eq</sub>는 평형 수분, k<sub>d</sub>는 건조 속도상수, t는 시간입니다. 시뮬레이터에서는 잔류 수분 3~7%를 목표 범위로 두고, 3% 미만은 과건조에 따른 품질 손실로 처리합니다.</p>
+            </article>
+
+            <article class="lesson-card glossary-card">
+              <h3>11. 영어 약어와 수식 기호 정리</h3>
+              <dl class="term-list">
+                <div><dt>Feed</dt><dd>원료 유입. 반응기로 들어가는 살리실산·아세트산무수물 흐름입니다.</dd></div>
+                <div><dt>Flow rate</dt><dd>단위 시간당 흐르는 양입니다. 이 앱에서는 kg/h로 표시합니다.</dd></div>
+                <div><dt>Load</dt><dd>장치가 감당해야 하는 부담 정도입니다. 100%에 가까우면 병목 또는 위험 상태입니다.</dd></div>
+                <div><dt>PFD</dt><dd>Process Flow Diagram의 약어입니다. 공정 장치와 물질 흐름을 한 장에 정리한 공정 흐름도입니다.</dd></div>
+                <div><dt>Scale-up</dt><dd>실험실 규모 반응을 더 큰 생산 규모로 확대하는 설계 과정입니다.</dd></div>
+                <div><dt>Interlock</dt><dd>위험 조건에서 장치를 자동으로 멈추거나 제한하는 안전 장치입니다.</dd></div>
+                <div><dt>Yield</dt><dd>이론적으로 만들 수 있는 양 대비 실제로 얻은 양의 비율입니다.</dd></div>
+                <div><dt>Conversion</dt><dd>투입된 반응물 중 실제로 반응한 비율입니다.</dd></div>
+                <div><dt>Residence time</dt><dd>반응물이 반응기 안에 머무르는 평균 시간입니다. 수식에서는 τ로 표시했습니다.</dd></div>
+                <div><dt>Supersaturation</dt><dd>용액에 녹아 있는 양이 포화 용해도보다 큰 상태입니다. 결정화가 시작되기 쉬운 조건입니다.</dd></div>
+                <div><dt>Reaction liquor</dt><dd>반응액입니다. 반응기에서 나온 원료, 생성물, 부산물, 용매가 섞인 액체 상태의 흐름입니다.</dd></div>
+                <div><dt>Slurry</dt><dd>슬러리입니다. 아스피린 결정 같은 고체 입자와 모액 같은 액체가 함께 섞여 흐르는 상태입니다.</dd></div>
+                <div><dt>Wet cake</dt><dd>젖은 케이크입니다. 여과 후 모액은 대부분 빠졌지만 결정 사이에 수분이 아직 남아 있는 고체층입니다.</dd></div>
+                <div><dt>Quench</dt><dd>반응을 멈추거나 남은 반응성 물질을 처리하는 종료 조작입니다.</dd></div>
+                <div><dt>Flux</dt><dd>단위 면적당 통과 유량입니다. 여과 성능을 나타내는 값입니다.</dd></div>
+                <div><dt>Mother liquor</dt><dd>결정을 걸러낸 뒤 남는 액체입니다. 이 앱에서는 모액으로 표시했습니다.</dd></div>
+                <div><dt>Assay</dt><dd>제품 중 목표 성분이 차지하는 함량 또는 순도 평가입니다.</dd></div>
+              </dl>
+            </article>
+
+            <article class="lesson-card glossary-card">
+              <h3>12. 시뮬레이터 모델 가정과 정규화 계수</h3>
+              <p>이 앱은 실제 공장 설계 검증용 모델이 아니라, 반응속도·열수지·물질수지·분리공정의 방향성을 학습하기 위한 교육용 동적 모델입니다. 따라서 일부 값은 실제 물성 데이터가 아니라 공정 현상이 화면에서 안정적으로 드러나도록 정규화한 계수입니다.</p>
+              <div class="table-wrap">
+                <table class="model-table">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>앱에서 쓰는 의미</th>
+                      <th>해석할 때 주의할 점</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>부하율</td>
+                      <td>각 장치가 감당하는 처리·열·분리 부담을 0~100% 중심으로 환산한 지표</td>
+                      <td>실제 장치 설계 부하가 아니라 병목 판단용 교육 지표입니다.</td>
+                    </tr>
+                    <tr>
+                      <td>열수지</td>
+                      <td>반응열, 냉각열, 외부 열손실의 차이를 정규화해 반응기 온도를 갱신</td>
+                      <td>절대 열량(kJ/h) 검증이 아니라 냉각 부족 시 온도 상승 방향을 보여줍니다.</td>
+                    </tr>
+                    <tr>
+                      <td>결정화</td>
+                      <td>생성물 농도 지표 C와 포화 농도 근사값 C<sub>sat</sub>(T)의 비로 과포화를 계산</td>
+                      <td>실제 아스피린 용해도 데이터표 대신 온도-용해도 관계를 단순화했습니다.</td>
+                    </tr>
+                    <tr>
+                      <td>여과</td>
+                      <td>Darcy 법칙의 압력차/저항 관계를 이용해 여과 처리량을 계산</td>
+                      <td>압력을 높이면 순간 유량은 증가하지만 케이크 저항 누적도 함께 커집니다.</td>
+                    </tr>
+                    <tr>
+                      <td>건조</td>
+                      <td>1차 속도식으로 수분을 줄이고, 3% 미만 수분은 과건조 품질 손실로 처리</td>
+                      <td>“수분은 낮을수록 좋다”가 아니라 목표 범위 3~7% 유지가 핵심입니다.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </main>
+      </section>
+
+      <section class="tab-panel" id="inquiryTab" aria-labelledby="inquiryTitle">
+        <main class="learning-layout">
+          <section class="learning-hero">
+            <p class="eyebrow">Inquiry Lab</p>
+            <h2 id="inquiryTitle">공정 변수 탐구 활동</h2>
+            <p>학습 탭에서 개념을 확인한 뒤, 이 탭의 질문을 따라 가설을 세우고 시뮬레이터에서 직접 검증합니다. 핵심은 “조작 전 예측 → 운전 → 결과 해석”입니다.</p>
+          </section>
+
+          <div class="inquiry-flow" aria-label="탐구 절차">
+            <article>
+              <strong>1. 예측</strong>
+              <p>변수를 바꾸기 전에 어떤 장치의 온도·부하·수율이 변할지 먼저 적습니다.</p>
+            </article>
+            <article>
+              <strong>2. 운전</strong>
+              <p>시뮬레이터 탭에서 10~20시간 정도 운전하며 이벤트와 병목 변화를 관찰합니다.</p>
+            </article>
+            <article>
+              <strong>3. 해석</strong>
+              <p>결과가 예측과 달랐다면 물질수지, 열수지, 여과 저항 중 어느 요인 때문인지 설명합니다.</p>
+            </article>
+          </div>
+
+          <div class="inquiry-grid">
+            <article class="inquiry-card">
+              <h3>탐구 1. 생산량과 병목</h3>
+              <p class="question">원료 유입 속도를 40 → 70 kg/h로 올리면 최종 생산량과 병목 장치는 어떻게 달라질까?</p>
+              <ul>
+                <li>예측: 체류시간은 짧아지고 하류 장치 부하는 커질 것이다.</li>
+                <li>관찰: 반응기 전환율, 여과기 부하, 최종 생산량을 비교한다.</li>
+                <li>해석: 생산량 증가가 수율 또는 안전 운전 비율을 희생했는지 판단한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 2. 냉각수와 발열 제어</h3>
+              <p class="question">냉각수 유량을 낮추면 반응속도와 반응기 온도는 어떤 관계를 보일까?</p>
+              <ul>
+                <li>예측: 온도가 오르면 k는 커지지만 열폭주 위험도 커진다.</li>
+                <li>관찰: 반응기 온도, 부하율, 인터록 발생 여부를 기록한다.</li>
+                <li>해석: 빠른 반응보다 제어 가능한 반응속도가 중요한 이유를 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 3. 결정화 냉각 속도</h3>
+              <p class="question">결정화기 냉각 속도가 너무 낮거나 너무 높으면 왜 모두 불리할까?</p>
+              <ul>
+                <li>예측: 낮은 냉각은 결정 생성 부족, 과도한 냉각은 미세 결정 증가를 유발한다.</li>
+                <li>관찰: 결정화 효율, 여과기 부하, 케이크 저항을 함께 본다.</li>
+                <li>해석: 결정화와 여과가 독립 장치가 아니라 연결된 공정임을 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 4. 여과 압력의 한계</h3>
+              <p class="question">여과 압력을 높이면 항상 처리량이 좋아질까?</p>
+              <ul>
+                <li>예측: 압력차가 커져 플럭스는 증가하지만 케이크 저항도 누적될 수 있다.</li>
+                <li>관찰: 여과기 부하, 케이크 저항, 상류 역압성 부담을 확인한다.</li>
+                <li>해석: Darcy 법칙에서 압력차와 저항이 동시에 중요함을 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 5. 건조와 품질 손실</h3>
+              <p class="question">건조기 온도를 높이면 수분은 줄지만 수율이 항상 좋아질까?</p>
+              <ul>
+                <li>예측: 수분 제거는 빨라지지만 82℃ 이상 또는 3% 미만 수분에서는 품질 손실이 생긴다.</li>
+                <li>관찰: 잔류 수분, 건조기 부하, 최종 수율을 비교한다.</li>
+                <li>해석: 과건조가 왜 “좋은 건조”가 아닌지 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 6. 최적 운전 조건 찾기</h3>
+              <p class="question">목표 생산량을 달성하면서 안전 운전 비율을 높이려면 어떤 조합이 적절할까?</p>
+              <ul>
+                <li>예측: 공급량, 냉각수, 결정화 냉각, 여과 압력을 한 번에 극단으로 두지 않는다.</li>
+                <li>관찰: 리포트의 목표 달성률, 평균 수율, 안전 운전 비율을 비교한다.</li>
+                <li>해석: 최고 생산량 조건과 최적 운전 조건이 다를 수 있음을 정리한다.</li>
+              </ul>
+            </article>
+          </div>
+
+          <section class="inquiry-record" aria-labelledby="recordTitle">
+            <h3 id="recordTitle">탐구 기록 양식</h3>
+            <div class="table-wrap">
+              <table class="model-table">
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th>기록할 내용</th>
+                    <th>예시</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>가설</td>
+                    <td>변수 변화가 어떤 결과를 만들지 한 문장으로 예측</td>
+                    <td>냉각수 유량을 낮추면 반응기 온도가 상승할 것이다.</td>
+                  </tr>
+                  <tr>
+                    <td>조작 변수</td>
+                    <td>직접 바꾼 슬라이더와 설정값</td>
+                    <td>원료 유입 70 kg/h, 냉각수 35%</td>
+                  </tr>
+                  <tr>
+                    <td>관찰 결과</td>
+                    <td>온도, 부하, 수율, 병목, 이벤트 발생 여부</td>
+                    <td>반응기 부하 92%, 여과기 병목 발생</td>
+                  </tr>
+                  <tr>
+                    <td>해석</td>
+                    <td>물질수지·열수지·여과 저항 중 원인 연결</td>
+                    <td>공급량 증가로 체류시간이 줄고 하류 부하가 증가했다.</td>
+                  </tr>
+                  <tr>
+                    <td>개선 조건</td>
+                    <td>다음 운전에서 바꿔볼 제어 전략</td>
+                    <td>공급량을 낮추고 냉각수 유량을 70% 이상으로 조정한다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </section>
+
+      <section class="tab-panel" id="flowTab" aria-labelledby="flowTitle">
+        <main class="learning-layout">
+          <section class="learning-hero">
+            <p class="eyebrow">Process Flow Diagram</p>
+            <h2 id="flowTitle">아스피린 대량생산 상세 공정 흐름도</h2>
+            <p>원료 입고와 용해부터 반응, 결정화, 여과, 건조, 품질검사, 분쇄, 혼합, 타정, 포장까지의 전체 흐름을 한 장의 공정 흐름도로 정리했습니다.</p>
+          </section>
+          <figure class="flow-figure">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" role="img" aria-labelledby="title desc">
+  <title id="title">아스피린 대량생산 전체 공정 흐름도</title>
+  <desc id="desc">원료 준비부터 반응, 결정화, 여과, 건조, 품질검사, 분쇄, 혼합, 타정, 포장까지 포함한 아스피린 생산 공정 흐름도</desc>
+  <defs>
+    <style>
+      .bg { fill: #f4f7f8; }
+      .panel { fill: #ffffff; stroke: #d7e1e5; stroke-width: 2; }
+      .step { fill: #f9fbfc; stroke: #0d8f8a; stroke-width: 3; }
+      .core { fill: #eefafa; stroke: #086b70; stroke-width: 4; }
+      .qc { fill: #f5f0ff; stroke: #6b46c1; stroke-width: 3; }
+      .waste { fill: #fff3df; stroke: #d9821f; stroke-width: 3; }
+      .utility { fill: #fff8f7; stroke: #c9342f; stroke-width: 3; }
+      .product { fill: #e7f7ef; stroke: #1f9d67; stroke-width: 4; }
+      .text { font-family: "Segoe UI", Arial, sans-serif; fill: #172126; }
+      .title { font-size: 38px; font-weight: 800; }
+      .subtitle { font-size: 20px; fill: #60727a; }
+      .step-title { font-size: 23px; font-weight: 800; }
+      .small { font-size: 16px; fill: #60727a; }
+      .formula { font-size: 15px; fill: #086b70; font-weight: 700; }
+      .label {
+        font-size: 14px;
+        font-weight: 800;
+        fill: #086b70;
+        stroke: #ffffff;
+        stroke-width: 7px;
+        stroke-linejoin: round;
+        paint-order: stroke fill;
+      }
+      .arrow { stroke: #086b70; stroke-width: 1.8; fill: none; marker-end: url(#arrowHead); }
+      .side-arrow { stroke: #d9821f; stroke-width: 1.6; fill: none; marker-end: url(#arrowHeadWarn); stroke-dasharray: 7 7; }
+      .utility-arrow { stroke: #c9342f; stroke-width: 1.6; fill: none; marker-end: url(#arrowHeadDanger); stroke-dasharray: 7 7; }
+    </style>
+    <marker id="arrowHead" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#086b70" />
+    </marker>
+    <marker id="arrowHeadWarn" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#d9821f" />
+    </marker>
+    <marker id="arrowHeadDanger" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#c9342f" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1800" height="1180" />
+  <rect class="panel" x="40" y="36" width="1720" height="1108" rx="18" />
+  <text class="text title" x="82" y="96">아스피린 대량생산 전체 공정 흐름도</text>
+  <text class="text subtitle" x="82" y="130">아스피린 원료의약품 제조 핵심 4단계에 전처리, 정제, 품질검사, 제형화, 포장 단계를 함께 표시한 교육용 공정도</text>
+
+  <!-- Row 1: raw material preparation -->
+  <rect class="step" x="82" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="112" y="226">1. 원료 입고</text>
+  <text class="text small" x="112" y="256">살리실산, 아세트산무수물</text>
+  <text class="text small" x="112" y="282">순도·수분 확인</text>
+
+  <rect class="step" x="382" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="408" y="226">2. 원료 용해</text>
+  <text class="text small" x="408" y="256">용매 또는 반응액 준비</text>
+  <text class="text small" x="408" y="282">균일한 투입 조건 확보</text>
+
+  <rect class="step" x="682" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="706" y="226">3. 정량 공급</text>
+  <text class="text small" x="706" y="256">유량계·펌프 제어</text>
+  <text class="text formula" x="706" y="282">n = m / M</text>
+
+  <rect class="utility" x="982" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="1008" y="226">촉매 투입</text>
+  <text class="text small" x="1008" y="256">산 촉매 조건</text>
+  <text class="text small" x="1008" y="282">반응속도 증가</text>
+
+  <rect class="core" x="1282" y="184" width="270" height="122" rx="14" />
+  <text class="text step-title" x="1320" y="226">4. 반응기</text>
+  <text class="text small" x="1320" y="256">아세틸화·발열 반응</text>
+  <text class="text formula" x="1320" y="282">k = A·e^(-Ea/RT)</text>
+
+  <path class="arrow" d="M292 245 H374" />
+  <path class="arrow" d="M592 245 H674" />
+  <path class="arrow" d="M892 245 H974" />
+  <path class="arrow" d="M1192 245 H1274" />
+
+  <text class="text label" x="314" y="205">원료</text>
+  <text class="text label" x="612" y="205">용액</text>
+  <text class="text label" x="910" y="205">정량 유입</text>
+  <text class="text label" x="1212" y="205">촉매 조건</text>
+
+  <!-- Down connector -->
+  <path class="arrow" d="M1417 306 V380" />
+  <text class="text label" x="1444" y="352">반응액</text>
+
+  <!-- Row 2: reaction workup and separation -->
+  <rect class="utility" x="1282" y="390" width="270" height="122" rx="14" />
+  <text class="text step-title" x="1314" y="432">5. 반응 종료 처리</text>
+  <text class="text small" x="1314" y="462">Quench·잔류 무수물 처리</text>
+  <text class="text small" x="1314" y="488">과반응·부반응 억제</text>
+
+  <rect class="core" x="982" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1016" y="432">6. 결정화기</text>
+  <text class="text small" x="1016" y="462">냉각·과포화 형성</text>
+  <text class="text formula" x="1016" y="488">S = C / Csat(T)</text>
+
+  <rect class="core" x="682" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="724" y="432">7. 여과기</text>
+  <text class="text small" x="724" y="462">결정과 모액 분리</text>
+  <text class="text formula" x="724" y="488">J = ΔP / μ(Rm+Rc)</text>
+
+  <rect class="step" x="382" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="430" y="432">8. 세척</text>
+  <text class="text small" x="430" y="462">결정 표면 불순물 제거</text>
+  <text class="text small" x="430" y="488">모액·아세트산 감소</text>
+
+  <rect class="step" x="82" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="118" y="432">9. 재결정화</text>
+  <text class="text small" x="118" y="462">순도 향상</text>
+  <text class="text small" x="118" y="488">입도 분포 조정</text>
+
+  <path class="arrow" d="M1282 451 H1220" />
+  <path class="arrow" d="M982 451 H920" />
+  <path class="arrow" d="M682 451 H620" />
+  <path class="arrow" d="M382 451 H320" />
+
+  <text class="text label" x="1228" y="482">종료액</text>
+  <text class="text label" x="924" y="482">슬러리</text>
+  <text class="text label" x="626" y="482">습윤 결정</text>
+  <text class="text label" x="326" y="482">세척 결정</text>
+
+  <rect class="waste" x="692" y="560" width="210" height="94" rx="14" />
+  <text class="text step-title" x="728" y="600">모액/폐액</text>
+  <text class="text small" x="728" y="628">아세트산·잔류 용액</text>
+  <path class="side-arrow" d="M797 512 V552" />
+
+  <!-- Down connector -->
+  <path class="arrow" d="M197 512 V590" />
+  <text class="text label" x="214" y="562">정제 결정</text>
+
+  <!-- Row 3: drying and QA -->
+  <rect class="core" x="82" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="132" y="732">10. 건조기</text>
+  <text class="text small" x="132" y="762">잔류 수분 제거</text>
+  <text class="text formula" x="132" y="788">dM/dt = -kd(M-Meq)</text>
+
+  <rect class="qc" x="382" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="426" y="732">11. 품질검사</text>
+  <text class="text small" x="426" y="762">순도·수분·입도</text>
+  <text class="text small" x="426" y="788">순도·수분·불순물 기준</text>
+
+  <rect class="step" x="682" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="726" y="732">12. 분쇄</text>
+  <text class="text small" x="726" y="762">입자 크기 균일화</text>
+  <text class="text small" x="726" y="788">용출성·혼합성 조정</text>
+
+  <rect class="step" x="982" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1026" y="732">13. 혼합</text>
+  <text class="text small" x="1026" y="762">부형제·결합제 혼합</text>
+  <text class="text small" x="1026" y="788">정제 제조 준비</text>
+
+  <rect class="step" x="1282" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1326" y="732">14. 타정</text>
+  <text class="text small" x="1326" y="762">압축 성형</text>
+  <text class="text small" x="1326" y="788">정제 강도·붕해성 관리</text>
+
+  <path class="arrow" d="M312 751 H374" />
+  <path class="arrow" d="M612 751 H674" />
+  <path class="arrow" d="M912 751 H974" />
+  <path class="arrow" d="M1212 751 H1274" />
+
+  <text class="text label" x="324" y="705">건조 결정</text>
+  <text class="text label" x="624" y="705">합격품</text>
+  <text class="text label" x="926" y="705">분말</text>
+  <text class="text label" x="1222" y="705">혼합물</text>
+
+  <!-- Row 4: final packaging -->
+  <path class="arrow" d="M1397 812 V890" />
+  <text class="text label" x="1430" y="856">정제</text>
+
+  <rect class="step" x="1282" y="900" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1322" y="942">15. 코팅/검사</text>
+  <text class="text small" x="1322" y="972">외관·중량·붕해 확인</text>
+  <text class="text small" x="1322" y="998">필요 시 코팅</text>
+
+  <rect class="product" x="982" y="900" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1036" y="942">16. 포장</text>
+  <text class="text small" x="1036" y="972">PTP·병 포장</text>
+  <text class="text small" x="1036" y="998">라벨·출하</text>
+
+  <rect class="product" x="682" y="900" width="230" height="122" rx="14" />
+  <text class="text step-title" x="716" y="942">최종 의약품</text>
+  <text class="text small" x="716" y="972">아스피린 정제</text>
+  <text class="text formula" x="716" y="998">수율 = 실제/이론 × 100</text>
+
+  <path class="arrow" d="M1282 961 H1220" />
+  <path class="arrow" d="M982 961 H920" />
+  <text class="text label" x="1228" y="990">검사 완료</text>
+  <text class="text label" x="930" y="990">포장품</text>
+
+  <!-- Utilities and controls -->
+  <rect class="utility" x="82" y="900" width="500" height="122" rx="14" />
+  <text class="text step-title" x="118" y="942">주요 제어 변수와 병목 위험</text>
+  <text class="text small" x="118" y="972">원료 유입 속도, 냉각수 유량, 결정화 냉각 속도, 여과 압력</text>
+  <text class="text small" x="118" y="1000">위험: 열폭주, 결정화 지연, 필터 막힘, 건조 과열, 품질 부적합</text>
+
+  <rect class="panel" x="82" y="1062" width="1470" height="54" rx="12" />
+  <text class="text small" x="110" y="1096">참고: 시뮬레이터는 원료 용해~건조까지의 아스피린 원료의약품 제조 공정을 중심으로 계산하고, 실제 생산에서 붙을 수 있는 제형화·포장 단계까지 함께 보여줍니다.</text>
+</svg>
+
+            <figcaption>시뮬레이터가 계산하는 아스피린 원료의약품 제조 공정과 실제 생산에서 추가될 수 있는 제형화·포장 단계를 함께 표시한 교육용 PFD입니다.</figcaption>
+          </figure>
+        </main>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="reportModal" aria-hidden="true">
+      <section class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Evaluation Report</p>
+            <h2 id="reportTitle">최종 공정 성과 리포트</h2>
+          </div>
+          <button class="icon-btn" id="closeReportBtn" type="button" aria-label="리포트 닫기">×</button>
+        </div>
+        <div class="report-grid" id="reportGrid"></div>
+        <div class="report-section">
+          <h3>운전 해석</h3>
+          <p id="reportSummary"></p>
+        </div>
+        <div class="report-section">
+          <h3>원인-결과 해석</h3>
+          <ul id="reportCauseList" class="feedback-list"></ul>
+        </div>
+        <div class="report-section">
+          <h3>개념별 피드백</h3>
+          <div id="conceptFeedback" class="concept-feedback"></div>
+        </div>
+        <div class="report-section">
+          <h3>조작 기록</h3>
+          <div id="operationRecord" class="operation-record"></div>
+        </div>
+        <div class="report-section">
+          <h3>이벤트 해결 평가</h3>
+          <div id="eventEvaluation" class="event-evaluation"></div>
+        </div>
+        <div class="report-section">
+          <h3>포트폴리오 기록 문장</h3>
+          <p id="studentRecordText" class="student-text"></p>
+          <button class="btn" id="copyRecordBtn" type="button">문장 복사</button>
+        </div>
+        <div class="report-section">
+          <h3>주요 이벤트</h3>
+          <ul id="reportEvents"></ul>
+        </div>
+      </section>
+    </div>
+    <script>
+const MOLAR_MASS = {
+  salicylicAcid: 138.12,
+  aceticAnhydride: 102.09,
+  aspirin: 180.16,
+};
+
+const BASE = {
+  gasConstant: 8.314,
+  arrheniusA: 4.5e6,
+  activationEnergy: 45500,
+  reactorHeatCapacity: 420,
+  reactionEnthalpy: -62,
+  coolantTemp: 298.15,
+  ambientTemp: 298.15,
+  uaBase: 16,
+  productAssay: 0.92,
+};
+
+const INITIAL_STATE = {
+  running: false,
+  pausedByInterlock: false,
+  coolantFlushing: false,
+  elapsed: 0,
+  totalProduct: 0,
+  totalTheoretical: 0,
+  safeTicks: 0,
+  yieldSum: 0,
+  tickCount: 0,
+  reactorTempK: 343.15,
+  crystalTempC: 42,
+  dryerTempC: 64,
+  moisture: 8,
+  cakeResistance: 1,
+  fouling: 0,
+  event: null,
+  eventRecords: [],
+  interlockCount: 0,
+  controlSamples: 0,
+  controlSums: null,
+  logs: [],
+  lastMetrics: null,
+  timer: null,
+};
+
+const CONTROL_IDS = {
+  targetAmount: "targetAmount",
+  reactorVolume: "reactorVolume",
+  simSpeed: "simSpeed",
+  feedRate: "feedRate",
+  coolingFlow: "coolingFlow",
+  catalystLoading: "catalystLoading",
+  reactantRatio: "reactantRatio",
+  coolingRate: "coolingRate",
+  filterPressureControl: "filterPressureControl",
+  dryerAirTemp: "dryerAirTemp",
+};
+
+const ELEMENT_IDS = {
+  elapsedTime: "elapsedTime",
+  runState: "runState",
+  activeEvent: "activeEvent",
+  totalProduct: "totalProduct",
+  currentYield: "currentYield",
+  safeRatio: "safeRatio",
+  bottleneck: "bottleneck",
+  alarmLog: "alarmLog",
+  targetList: "targetList",
+  eventChecklist: "eventChecklist",
+  reportModal: "reportModal",
+  reportGrid: "reportGrid",
+  reportSummary: "reportSummary",
+  reportCauseList: "reportCauseList",
+  conceptFeedback: "conceptFeedback",
+  operationRecord: "operationRecord",
+  eventEvaluation: "eventEvaluation",
+  reportEvents: "reportEvents",
+  studentRecordText: "studentRecordText",
+  coolantBtn: "coolantBtn",
+  interlockHint: "interlockHint",
+  reactorTemp: "reactorTemp",
+  reactorLoad: "reactorLoad",
+  conversion: "conversion",
+  crystalTemp: "crystalTemp",
+  crystalLoad: "crystalLoad",
+  crystalYield: "crystalYield",
+  filterPressure: "filterPressure",
+  filterLoad: "filterLoad",
+  cakeResistance: "cakeResistance",
+  dryerTemp: "dryerTemp",
+  dryerLoad: "dryerLoad",
+  moisture: "moisture",
+  flow1: "flow1",
+  flow2: "flow2",
+  flow3: "flow3",
+  feedRateValue: "feedRateValue",
+  coolingFlowValue: "coolingFlowValue",
+  catalystLoadingValue: "catalystLoadingValue",
+  reactantRatioValue: "reactantRatioValue",
+  coolingRateValue: "coolingRateValue",
+  filterPressureValue: "filterPressureValue",
+  dryerAirTempValue: "dryerAirTempValue",
+};
+
+const BUTTON_IDS = {
+  start: "startBtn",
+  pause: "pauseBtn",
+  stop: "stopBtn",
+  reset: "resetBtn",
+  coolant: "coolantBtn",
+  clearLog: "clearLogBtn",
+  closeReport: "closeReportBtn",
+  copyRecord: "copyRecordBtn",
+};
+
+const TAB_IDS = {
+  simulator: "simulatorTab",
+  learning: "learningTab",
+  inquiry: "inquiryTab",
+  flow: "flowTab",
+};
+
+const EVENT_SCHEDULE = {
+  12: { type: "heat", label: "반응기 발열 증가", tip: "냉각수 유량을 올리고 원료 유입 속도를 낮추십시오." },
+  28: { type: "filter", label: "여과기 막힘", tip: "여과 압력을 조정하고 공급량을 줄여 케이크 저항을 낮추십시오." },
+  43: { type: "crystal", label: "결정화 지연", tip: "결정화기 냉각 속도를 55~65% 범위로 맞추십시오." },
+};
+
+const UNIT_NAMES = { reactor: "반응기", crystallizer: "결정화기", filter: "여과기", dryer: "건조기", none: "없음" };
+
+const OPERATING_TARGETS = [
+  { label: "반응기 부하", key: "reactorLoad", range: "40~70%", check: (m) => inRange(m.loads.reactor, 40, 70), value: (m) => percent(m.loads.reactor) },
+  { label: "결정화기 부하", key: "crystalLoad", range: "40~70%", check: (m) => inRange(m.loads.crystallizer, 40, 70), value: (m) => percent(m.loads.crystallizer) },
+  { label: "여과기 부하", key: "filterLoad", range: "40~70%", check: (m) => inRange(m.loads.filter, 40, 70), value: (m) => percent(m.loads.filter) },
+  { label: "건조기 부하", key: "dryerLoad", range: "40~70%", check: (m) => inRange(m.loads.dryer, 40, 70), value: (m) => percent(m.loads.dryer) },
+  { label: "반응기 온도", key: "reactorTemp", range: "60~85℃", check: (m) => inRange(m.reactorTempC, 60, 85), value: (m) => `${fmt(m.reactorTempC)}℃` },
+  { label: "잔류 수분", key: "moisture", range: "3~7%", check: (m) => inRange(m.moisture, 3, 7), value: (m) => percent(m.moisture, 1) },
+];
+
+const controls = collectElements(CONTROL_IDS);
+const elements = collectElements(ELEMENT_IDS);
+const buttons = collectElements(BUTTON_IDS);
+const tabs = collectElements(TAB_IDS);
+const state = createInitialState();
+
+function collectElements(idMap) {
+  return Object.fromEntries(Object.entries(idMap).map(([key, id]) => [key, document.getElementById(id)]));
+}
+
+function createInitialState() {
+  return {
+    ...INITIAL_STATE,
+    eventRecords: [],
+    controlSums: createControlSums(),
+    logs: [],
+  };
+}
+
+function createControlSums() {
+  return {
+    feedRate: 0,
+    coolingFlow: 0,
+    catalystLoading: 0,
+    reactantRatio: 0,
+    coolingRate: 0,
+    filterPressure: 0,
+    dryerAirTemp: 0,
+  };
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function fmt(value, digits = 1) {
+  return Number.isFinite(value) ? value.toFixed(digits) : "0.0";
+}
+
+function inRange(value, min, max) {
+  return value >= min && value <= max;
+}
+
+function setText(element, value) {
+  element.textContent = value;
+}
+
+function setFlow(element, label, value) {
+  element.innerHTML = `<small>${label}</small><strong>${kgPerHour(value)}</strong>`;
+}
+
+function percent(value, digits = 0) {
+  return `${digits > 0 ? fmt(value, digits) : Math.round(value)} %`;
+}
+
+function kgPerHour(value) {
+  return `${fmt(value)} kg/h`;
+}
+
+function averageControlValues() {
+  const samples = Math.max(state.controlSamples, 1);
+  return Object.fromEntries(Object.entries(state.controlSums).map(([key, sum]) => [key, sum / samples]));
+}
+
+function recordControlSnapshot(c) {
+  Object.keys(state.controlSums).forEach((key) => {
+    state.controlSums[key] += c[key];
+  });
+  state.controlSamples += 1;
+}
+
+function getControlValues() {
+  const reactorVolumeL = clamp(Number(controls.reactorVolume.value) || 5000, 100, 100000);
+  return {
+    targetAmountKg: clamp(Number(controls.targetAmount.value) || 1000, 10, 50000),
+    reactorVolumeL,
+    simSpeed: clamp(Number(controls.simSpeed.value) || 1, 1, 4),
+    feedRate: Number(controls.feedRate.value),
+    coolingFlow: Number(controls.coolingFlow.value),
+    catalystLoading: Number(controls.catalystLoading.value),
+    reactantRatio: Number(controls.reactantRatio.value) / 100,
+    coolingRate: Number(controls.coolingRate.value),
+    filterPressure: Number(controls.filterPressureControl.value),
+    dryerAirTemp: Number(controls.dryerAirTemp.value),
+    scaleFactor: clamp(reactorVolumeL / 5000, 0.2, 8),
+  };
+}
+
+function processSnapshot() {
+  return {
+    reactorTempK: state.reactorTempK,
+    crystalTempC: state.crystalTempC,
+    dryerTempC: state.dryerTempC,
+    moisture: state.moisture,
+    cakeResistance: state.cakeResistance,
+    fouling: state.fouling,
+  };
+}
+
+function applyProcessState(nextState) {
+  Object.assign(state, nextState);
+}
+
+function calculateStep(snapshot = processSnapshot()) {
+  const c = getControlValues();
+  const eventFactor = getEventFactor();
+  const scaleHeatPenalty = Math.pow(c.scaleFactor, 0.22);
+  const heatTransferDeficit = clamp(0.78 + Math.pow(c.scaleFactor, 0.28) * 0.22, 0.82, 1.42);
+  const effectiveVolume = (c.reactorVolumeL / 1000) * Math.pow(c.scaleFactor, -0.12);
+  const feedKgPerH = c.feedRate * Math.pow(c.scaleFactor, 0.35);
+  const catalystFactor = clamp(0.62 + c.catalystLoading / 95, 0.62, 1.67);
+  const catalystHeatFactor = clamp(0.82 + c.catalystLoading / 120, 0.82, 1.65);
+  const catalystPenalty = c.catalystLoading > 78 ? clamp((c.catalystLoading - 78) / 95, 0, 0.18) : 0;
+  const ratioImbalance = clamp(Math.abs(c.reactantRatio - 1.08) / 0.42, 0, 1);
+  const excessAnhydridePenalty = c.reactantRatio > 1.16 ? clamp((c.reactantRatio - 1.16) / 0.35, 0, 0.14) : 0;
+
+  const salicylicMol = (feedKgPerH * 1000) / (MOLAR_MASS.salicylicAcid + c.reactantRatio * MOLAR_MASS.aceticAnhydride);
+  const anhydrideMol = salicylicMol * c.reactantRatio;
+  const limitingMol = Math.min(salicylicMol, anhydrideMol);
+
+  const volumetricFeedM3PerH = Math.max(feedKgPerH / 1040, 0.03);
+  const residenceTime = clamp(effectiveVolume / volumetricFeedM3PerH, 0.25, 5.5);
+  const k = BASE.arrheniusA * catalystFactor * Math.exp(-BASE.activationEnergy / (BASE.gasConstant * snapshot.reactorTempK));
+  const conversion = clamp(1 - Math.exp(-k * residenceTime), 0, 0.985);
+  const reactedMol = limitingMol * conversion;
+  const theoreticalAspirinKg = (limitingMol * MOLAR_MASS.aspirin) / 1000;
+  const reactorOutputKg = (reactedMol * MOLAR_MASS.aspirin) / 1000;
+  const reactionLiquorKg = Math.max(feedKgPerH * (0.96 - ratioImbalance * 0.025), reactorOutputKg * 1.18);
+
+  const coolantBoost = state.coolantFlushing ? 2.8 : 1;
+  const heatGenerated = reactedMol * Math.abs(BASE.reactionEnthalpy) * eventFactor.heat * catalystHeatFactor * 0.11 * scaleHeatPenalty;
+  const coolingCoefficient = BASE.uaBase * (0.18 + c.coolingFlow / 72) * coolantBoost / heatTransferDeficit;
+  const heatRemoved = coolingCoefficient * Math.max(snapshot.reactorTempK - BASE.coolantTemp, 0);
+  const heatLoss = 2.6 * Math.max(snapshot.reactorTempK - BASE.ambientTemp, 0) / heatTransferDeficit;
+  const normalizedHeatBalance = heatGenerated - heatRemoved - heatLoss;
+  const tempDelta = normalizedHeatBalance / (BASE.reactorHeatCapacity * Math.pow(c.scaleFactor, 0.18));
+  const nextReactorTempK = clamp(snapshot.reactorTempK + tempDelta, 298.15, 430.15);
+
+  const reactorTempC = nextReactorTempK - 273.15;
+  const sideReactionPenalty = (reactorTempC > 92 ? clamp((reactorTempC - 92) / 52, 0, 0.24) : 0) + catalystPenalty + excessAnhydridePenalty;
+  const thermalStress = clamp((reactorTempC - 65) / 58, 0, 1);
+  const scaleLoad = clamp((c.scaleFactor - 1) * 4, 0, 24);
+  const reactorLoad = clamp(feedKgPerH * 0.72 + thermalStress * 42 + eventFactor.backPressure * 14 + c.catalystLoading * 0.07 + ratioImbalance * 10 - c.coolingFlow * 0.07 + 5 + scaleLoad, 0, 125);
+
+  const targetCrystalTemp = clamp(64 - c.coolingRate * 0.62 + eventFactor.crystalDelay * 12 + scaleLoad * 0.15, 4, 66);
+  const nextCrystalTempC = snapshot.crystalTempC + (targetCrystalTemp - snapshot.crystalTempC) * 0.36;
+  const saturationConcentration = clamp(0.12 + 0.0105 * nextCrystalTempC, 0.12, 0.82);
+  const productConcentration = clamp(reactorOutputKg / Math.max(feedKgPerH * 0.62, 1), 0.05, 1.25);
+  const supersaturationRatio = clamp(productConcentration / saturationConcentration, 0.2, 3.2);
+  const supersaturation = clamp((supersaturationRatio - 1) / 2.2, 0.05, 0.95);
+  const coolingImbalance = Math.abs(c.coolingRate - 56) / 56;
+  const crystalEfficiency = clamp(0.48 + supersaturation * 0.54 - coolingImbalance * 0.18 - ratioImbalance * 0.08 - eventFactor.crystalDelay * 0.12, 0.25, 0.94);
+  const crystalOutputKg = reactorOutputKg * crystalEfficiency * (1 - sideReactionPenalty);
+  const motherLiquorKg = Math.max(
+    reactionLiquorKg - crystalOutputKg,
+    reactorOutputKg * (0.35 + coolingImbalance * 0.24 + ratioImbalance * 0.12),
+  );
+  const slurryFlowKg = crystalOutputKg + motherLiquorKg;
+  const crystalLoad = clamp(reactorOutputKg * 1.12 + coolingImbalance * 24 + ratioImbalance * 14 + eventFactor.crystalDelay * 35 + eventFactor.backPressure * 10 + 8 + scaleLoad * 0.55, 0, 125);
+
+  const pressureKpa = 18 + c.filterPressure * 1.35;
+  const nextCakeResistance = clamp(snapshot.cakeResistance + crystalOutputKg * 0.006 + ratioImbalance * 0.012 + eventFactor.filterClog * 0.09 - c.filterPressure * 0.0028, 0.75, 3.8);
+  const nextFouling = clamp(snapshot.fouling + crystalOutputKg * 0.004 + excessAnhydridePenalty * 0.04 + eventFactor.filterClog * 0.14 - c.filterPressure * 0.003, 0, 2.4);
+  const filtrationFlux = pressureKpa / (45 * nextCakeResistance + 34 * nextFouling);
+  const filterCapacityKg = clamp(filtrationFlux * 62 * Math.pow(c.scaleFactor, 0.2), 10, 110);
+  const filterOutputKg = Math.min(crystalOutputKg, filterCapacityKg);
+  const filterLoad = clamp((crystalOutputKg / Math.max(filterCapacityKg, 1)) * 88 + nextFouling * 10 + 19 + scaleLoad * 0.35, 0, 125);
+  const cakeMoistureFraction = clamp(0.18 - c.filterPressure * 0.001 + nextFouling * 0.025 + filterLoad * 0.0008, 0.08, 0.28);
+  const wetCakeFlowKg = filterOutputKg / Math.max(1 - cakeMoistureFraction, 0.65);
+
+  const backPressure = filterLoad > 95 ? clamp((filterLoad - 95) / 25, 0, 1) : 0;
+  eventFactor.backPressure = Math.max(eventFactor.backPressure, backPressure);
+
+  const dryerInletMoisture = clamp(18 - c.coolingRate * 0.06 + filterLoad * 0.035 + ratioImbalance * 1.4, 5, 22);
+  const inletAdjustedMoisture = snapshot.moisture + (dryerInletMoisture - snapshot.moisture) * 0.2;
+  const dryerTargetTemp = clamp(c.dryerAirTemp + filterOutputKg * 0.08 + scaleLoad * 0.12, 40, 106);
+  const nextDryerTempC = snapshot.dryerTempC + (dryerTargetTemp - snapshot.dryerTempC) * 0.24;
+  const dryingRate = clamp(0.1 + (nextDryerTempC - 40) / 150, 0.06, 0.5);
+  const nextMoisture = clamp(inletAdjustedMoisture * (1 - dryingRate), 0.8, 18);
+  const drynessFactor = clamp(1 - nextMoisture / 28, 0.35, 0.97);
+  const overheatingPenalty = nextDryerTempC > 82 ? clamp((nextDryerTempC - 82) / 42, 0, 0.16) : 0;
+  const overDryingPenalty = nextMoisture < 3 ? clamp((3 - nextMoisture) / 8, 0, 0.12) : 0;
+  const dryerQualityPenalty = clamp(overheatingPenalty + overDryingPenalty, 0, 0.24);
+  const dryerLoad = clamp(wetCakeFlowKg * 0.82 + nextMoisture * 2.4 + dryerQualityPenalty * 52 + scaleLoad * 0.22, 0, 116);
+  const finalProductKg = filterOutputKg * drynessFactor * BASE.productAssay * (1 - dryerQualityPenalty) * (1 - ratioImbalance * 0.04);
+
+  const instantaneousYield = theoreticalAspirinKg > 0 ? clamp((finalProductKg / theoreticalAspirinKg) * 100, 0, 98) : 0;
+  const loads = { reactor: reactorLoad, crystallizer: crystalLoad, filter: filterLoad, dryer: dryerLoad };
+
+  if (eventFactor.backPressure > 0.2) {
+    loads.reactor = clamp(loads.reactor + eventFactor.backPressure * 12, 0, 125);
+    loads.crystallizer = clamp(loads.crystallizer + eventFactor.backPressure * 18, 0, 125);
+  }
+
+  const bottleneck = Object.entries(loads).sort((a, b) => b[1] - a[1])[0];
+  const safe = Object.values(loads).every((load) => load >= 40 && load <= 70);
+
+  return {
+    reactorTempC,
+    conversion: conversion * 100,
+    crystalTempC: nextCrystalTempC,
+    crystalEfficiency: crystalEfficiency * 100,
+    pressureKpa,
+    cakeResistance: nextCakeResistance,
+    dryerTempC: nextDryerTempC,
+    moisture: nextMoisture,
+    flows: [reactionLiquorKg, slurryFlowKg, wetCakeFlowKg],
+    loads,
+    finalProductKg,
+    theoreticalAspirinKg,
+    instantaneousYield,
+    bottleneck: bottleneck[1] >= 78 ? bottleneck[0] : "none",
+    safe,
+    scaleFactor: c.scaleFactor,
+    heatTransferDeficit,
+    supersaturationRatio,
+    normalizedHeatBalance,
+    dryerQualityPenalty: dryerQualityPenalty * 100,
+    nextState: {
+      reactorTempK: nextReactorTempK,
+      crystalTempC: nextCrystalTempC,
+      dryerTempC: nextDryerTempC,
+      moisture: nextMoisture,
+      cakeResistance: nextCakeResistance,
+      fouling: nextFouling,
+    },
+  };
+}
+
+function getEventFactor() {
+  const factor = { heat: 1, filterClog: 0, crystalDelay: 0, backPressure: 0 };
+  if (!state.event) return factor;
+  if (state.event.type === "heat") factor.heat = 1.42;
+  if (state.event.type === "filter") factor.filterClog = 1;
+  if (state.event.type === "crystal") factor.crystalDelay = 1;
+  return factor;
+}
+
+function maybeTriggerEvent() {
+  if (state.event || state.elapsed < 8) return;
+  const event = EVENT_SCHEDULE[state.elapsed];
+  if (!event) return;
+  const eventRecord = {
+    id: `${event.type}-${state.elapsed}`,
+    type: event.type,
+    label: event.label,
+    startedAt: state.elapsed,
+    resolvedAt: null,
+    duration: null,
+    resolved: false,
+  };
+  state.event = { ...event, recordId: eventRecord.id, startedAt: state.elapsed };
+  state.eventRecords.push(eventRecord);
+  addLog(event.label, event.tip, "warn");
+}
+
+function evaluateEventResolution(metrics) {
+  if (!state.event) return false;
+  const c = getControlValues();
+  let resolved = false;
+  let message = "";
+
+  if (state.event.type === "heat") {
+    resolved = c.feedRate <= 50 && c.coolingFlow >= 72 && c.catalystLoading <= 55 && metrics.reactorTempC < 86 && metrics.loads.reactor < 78;
+    message = "냉각수 유량 증가, 촉매 투입량 감소, 공급량 조정으로 반응기 발열 조건이 안정화되었습니다.";
+  }
+
+  if (state.event.type === "filter") {
+    resolved = c.feedRate <= 58 && c.filterPressure >= 62 && c.filterPressure <= 86 && metrics.cakeResistance < 2.15 && metrics.loads.filter < 78;
+    message = "여과 압력과 공급량 조정으로 필터 케이크 저항과 여과 부하가 안정화되었습니다.";
+  }
+
+  if (state.event.type === "crystal") {
+    resolved = c.coolingRate >= 55 && c.coolingRate <= 65 && metrics.crystalTempC < 34 && metrics.loads.crystallizer < 78;
+    message = "결정화기 냉각 속도를 적정 범위로 맞춰 과포화와 결정화 부하가 안정화되었습니다.";
+  }
+
+  if (!resolved) return false;
+  addLog("공정 이벤트 해결", message, "success");
+  const record = state.eventRecords.find((item) => item.id === state.event.recordId);
+  if (record) {
+    record.resolved = true;
+    record.resolvedAt = state.elapsed;
+    record.duration = Math.max(state.elapsed - record.startedAt, 0);
+  }
+  state.event = null;
+  return true;
+}
+
+function tick() {
+  if (!state.running) return;
+  maybeTriggerEvent();
+  const metrics = calculateStep();
+  applyProcessState(metrics.nextState);
+  const controlsSnapshot = getControlValues();
+  state.elapsed += 1;
+  state.totalProduct += metrics.finalProductKg * 1000;
+  state.totalTheoretical += metrics.theoreticalAspirinKg * 1000;
+  state.yieldSum += metrics.instantaneousYield;
+  state.tickCount += 1;
+  recordControlSnapshot(controlsSnapshot);
+  if (metrics.safe) state.safeTicks += 1;
+  state.lastMetrics = metrics;
+  if (evaluateEventResolution(metrics)) state.lastMetrics = calculateStep();
+
+  if (metrics.loads.reactor > 100 || metrics.reactorTempC >= 150) {
+    state.running = false;
+    state.pausedByInterlock = true;
+    state.interlockCount += 1;
+    addLog("공정 비상 정지", "반응기 부하 또는 온도가 한계치를 초과했습니다. 공급량을 낮추거나 비상 냉각수를 투입하십시오.", "danger");
+  }
+
+  render();
+  if (state.elapsed >= 60) finishSimulation();
+}
+
+function render() {
+  updateControlLabels();
+  const metrics = state.lastMetrics || calculateStep();
+  setText(elements.elapsedTime, `${String(state.elapsed).padStart(2, "0")} h`);
+  setText(elements.totalProduct, `${Math.round(state.totalProduct).toLocaleString("ko-KR")} g`);
+  setText(elements.currentYield, percent(metrics.instantaneousYield, 1));
+  setText(elements.safeRatio, percent((state.safeTicks / Math.max(state.tickCount, 1)) * 100));
+  setText(elements.bottleneck, unitName(metrics.bottleneck));
+
+  renderUnitReadouts(metrics);
+
+  setUnitStatus("reactor", metrics.loads.reactor);
+  setUnitStatus("crystallizer", metrics.loads.crystallizer);
+  setUnitStatus("filter", metrics.loads.filter);
+  setUnitStatus("dryer", metrics.loads.dryer);
+  updateRunState();
+  renderTargets(metrics);
+  renderEventChecklist(metrics);
+  renderAlarmLog();
+}
+
+function renderUnitReadouts(metrics) {
+  setText(elements.reactorTemp, `${fmt(metrics.reactorTempC)} ℃`);
+  setText(elements.reactorLoad, percent(metrics.loads.reactor));
+  setText(elements.conversion, percent(metrics.conversion, 1));
+  setText(elements.crystalTemp, `${fmt(metrics.crystalTempC)} ℃`);
+  setText(elements.crystalLoad, percent(metrics.loads.crystallizer));
+  setText(elements.crystalYield, percent(metrics.crystalEfficiency, 1));
+  setText(elements.filterPressure, `${Math.round(metrics.pressureKpa)} kPa`);
+  setText(elements.filterLoad, percent(metrics.loads.filter));
+  setText(elements.cakeResistance, fmt(metrics.cakeResistance, 2));
+  setText(elements.dryerTemp, `${fmt(metrics.dryerTempC)} ℃`);
+  setText(elements.dryerLoad, percent(metrics.loads.dryer));
+  setText(elements.moisture, percent(metrics.moisture, 1));
+  setFlow(elements.flow1, "반응 혼합물", metrics.flows[0]);
+  setFlow(elements.flow2, "결정 섞인 액체", metrics.flows[1]);
+  setFlow(elements.flow3, "물기 있는 결정", metrics.flows[2]);
+}
+
+function setUnitStatus(unit, load) {
+  const card = document.getElementById(`unit-${unit}`);
+  const badge = document.querySelector(`[data-unit-status="${unit}"]`);
+  const gaugeId = unit === "crystallizer" ? "crystalGauge" : `${unit}Gauge`;
+  const gauge = document.getElementById(gaugeId);
+  const status = load >= 95 ? "danger" : load >= 80 ? "warn" : "stable";
+  card.classList.remove("stable", "warn", "danger");
+  card.classList.add(status);
+  badge.className = `unit-badge ${status}`;
+  badge.textContent = status === "danger" ? "Danger" : status === "warn" ? "Warning" : "Stable";
+  gauge.style.width = `${clamp(load, 0, 100)}%`;
+  gauge.style.background = status === "danger" ? "var(--danger)" : status === "warn" ? "var(--warn)" : "var(--stable)";
+}
+
+function updateRunState() {
+  elements.runState.className = "status-pill";
+  if (state.pausedByInterlock) {
+    elements.runState.classList.add("danger");
+    elements.runState.textContent = "비상 정지";
+  } else if (state.running) {
+    elements.runState.classList.add("stable");
+    elements.runState.textContent = "운전 중";
+  } else {
+    elements.runState.classList.add("neutral");
+    elements.runState.textContent = state.elapsed > 0 ? "일시정지" : "대기";
+  }
+
+  elements.activeEvent.className = "status-pill";
+  if (state.event) {
+    elements.activeEvent.classList.add("warn");
+    elements.activeEvent.textContent = state.event.label;
+  } else {
+    elements.activeEvent.classList.add("neutral");
+    elements.activeEvent.textContent = "이벤트 없음";
+  }
+
+  elements.coolantBtn.disabled = !state.pausedByInterlock || state.coolantFlushing;
+  elements.interlockHint.textContent = state.pausedByInterlock
+    ? "인터록 활성 상태입니다. 비상 냉각수 투입 후 공급량과 냉각 조건을 안정화하십시오."
+    : "반응기 부하 100% 또는 150℃ 이상이면 인터록이 작동합니다.";
+}
+
+function renderTargets(metrics) {
+  elements.targetList.innerHTML = OPERATING_TARGETS.map((target) => {
+    const ok = target.check(metrics);
+    return `<li class="${ok ? "ok" : "warn"}"><span>${target.label} <small>${target.range}</small></span><strong>${target.value(metrics)}</strong></li>`;
+  }).join("");
+}
+
+function getEventResolutionChecks(metrics) {
+  if (!state.event) return [];
+  const c = getControlValues();
+  const checks = {
+    heat: [
+      { label: "원료 유입 <= 50 kg/h", ok: c.feedRate <= 50, value: `${Math.round(c.feedRate)} kg/h` },
+      { label: "냉각수 유량 >= 72%", ok: c.coolingFlow >= 72, value: percent(c.coolingFlow) },
+      { label: "촉매 투입량 <= 55%", ok: c.catalystLoading <= 55, value: percent(c.catalystLoading) },
+      { label: "반응기 온도 < 86℃", ok: metrics.reactorTempC < 86, value: `${fmt(metrics.reactorTempC)}℃` },
+      { label: "반응기 부하 < 78%", ok: metrics.loads.reactor < 78, value: percent(metrics.loads.reactor) },
+    ],
+    filter: [
+      { label: "원료 유입 <= 58 kg/h", ok: c.feedRate <= 58, value: `${Math.round(c.feedRate)} kg/h` },
+      { label: "여과 압력 62~86%", ok: inRange(c.filterPressure, 62, 86), value: percent(c.filterPressure) },
+      { label: "케이크 저항 < 2.15", ok: metrics.cakeResistance < 2.15, value: fmt(metrics.cakeResistance, 2) },
+      { label: "여과기 부하 < 78%", ok: metrics.loads.filter < 78, value: percent(metrics.loads.filter) },
+    ],
+    crystal: [
+      { label: "냉각 속도 55~65%", ok: inRange(c.coolingRate, 55, 65), value: percent(c.coolingRate) },
+      { label: "결정화기 온도 < 34℃", ok: metrics.crystalTempC < 34, value: `${fmt(metrics.crystalTempC)}℃` },
+      { label: "결정화기 부하 < 78%", ok: metrics.loads.crystallizer < 78, value: percent(metrics.loads.crystallizer) },
+    ],
+  };
+  return checks[state.event.type] || [];
+}
+
+function renderEventChecklist(metrics) {
+  if (!state.event) {
+    elements.eventChecklist.innerHTML = '<p class="checklist-empty">활성 이벤트가 없습니다.</p>';
+    return;
+  }
+  const items = getEventResolutionChecks(metrics)
+    .map((item) => `<li class="${item.ok ? "ok" : "warn"}"><span>${item.label}</span><strong>${item.value}</strong></li>`)
+    .join("");
+  elements.eventChecklist.innerHTML = `<p class="checklist-title">${state.event.label} 해결 조건</p><ul>${items}</ul>`;
+}
+
+function updateControlLabels() {
+  setText(elements.feedRateValue, `${controls.feedRate.value} kg/h`);
+  setText(elements.coolingFlowValue, `${controls.coolingFlow.value} %`);
+  setText(elements.catalystLoadingValue, `${controls.catalystLoading.value} %`);
+  setText(elements.reactantRatioValue, `${fmt(Number(controls.reactantRatio.value) / 100, 2)} eq`);
+  setText(elements.coolingRateValue, `${controls.coolingRate.value} %`);
+  setText(elements.filterPressureValue, `${controls.filterPressureControl.value} %`);
+  setText(elements.dryerAirTempValue, `${controls.dryerAirTemp.value} ℃`);
+}
+
+function addLog(title, message, level = "warn") {
+  state.logs.unshift({ time: state.elapsed, title, message, level });
+  if (state.logs.length > 12) state.logs.pop();
+  renderAlarmLog();
+}
+
+function renderAlarmLog() {
+  if (!state.logs.length) {
+    elements.alarmLog.innerHTML = '<div class="alarm-item"><strong>대기</strong>공정 이벤트가 발생하면 이곳에 기록됩니다.</div>';
+    return;
+  }
+  elements.alarmLog.innerHTML = state.logs
+    .map((log) => `<div class="alarm-item ${log.level}"><strong>${String(log.time).padStart(2, "0")} h · ${log.title}</strong>${log.message}</div>`)
+    .join("");
+}
+
+function startSimulation() {
+  if (state.pausedByInterlock) {
+    const c = getControlValues();
+    if (c.feedRate > 55 || c.coolingFlow < 55 || c.catalystLoading > 70) {
+      addLog("재가동 차단", "비상 정지 후에는 원료 유입 속도 55 kg/h 이하, 냉각수 유량 55% 이상, 촉매 투입량 70% 이하가 필요합니다.", "danger");
+      render();
+      return;
+    }
+    state.pausedByInterlock = false;
+  }
+  if (state.elapsed >= 60) resetSimulation();
+  state.running = true;
+  clearInterval(state.timer);
+  state.timer = setInterval(tick, 1000 / getControlValues().simSpeed);
+  render();
+}
+
+function pauseSimulation() {
+  state.running = false;
+  clearInterval(state.timer);
+  render();
+}
+
+function finishSimulation() {
+  state.running = false;
+  clearInterval(state.timer);
+  render();
+  showReport();
+}
+
+function resetSimulation() {
+  clearInterval(state.timer);
+  Object.assign(state, createInitialState());
+  render();
+}
+
+function applyEmergencyCoolant() {
+  if (!state.pausedByInterlock || state.coolantFlushing) return;
+  state.coolantFlushing = true;
+  addLog("비상 냉각수 투입", "재킷 냉각 계수를 일시적으로 높여 반응기 온도를 55℃ 부근으로 낮춥니다.", "success");
+  setTimeout(() => {
+    state.reactorTempK = 328.15;
+    state.pausedByInterlock = false;
+    state.coolantFlushing = false;
+    state.lastMetrics = calculateStep();
+    render();
+  }, 900);
+  render();
+}
+
+function showReport() {
+  const c = getControlValues();
+  const averageYield = state.tickCount ? state.yieldSum / state.tickCount : 0;
+  const safetyScore = Math.round((state.safeTicks / Math.max(state.tickCount, 1)) * 100);
+  const targetProgress = Math.round(clamp((state.totalProduct / 1000 / c.targetAmountKg) * 100, 0, 999));
+  const productScore = clamp(targetProgress, 0, 100);
+  const efficiencyScore = Math.round(clamp(averageYield * 0.52 + safetyScore * 0.34 + productScore * 0.14, 0, 100));
+  const maxProductKg = Math.round(state.totalProduct / 1000);
+  const metrics = state.lastMetrics || calculateStep();
+  const cards = [
+    ["최종 생산량", `${maxProductKg.toLocaleString("ko-KR")} kg`],
+    ["목표 달성률", `${targetProgress} %`],
+    ["평균 공정 수율", `${fmt(averageYield)} %`],
+    ["최적화 효율", `${efficiencyScore} 점`],
+  ];
+  elements.reportGrid.innerHTML = cards.map((card) => `<div class="report-card"><span>${card[0]}</span><strong>${card[1]}</strong></div>`).join("");
+  elements.reportSummary.textContent =
+    efficiencyScore >= 82
+      ? "반응열 제거, 결정화 병목, 여과 저항, 건조 품질 손실을 균형 있게 제어했습니다. 연속 공정 운전 조건이 우수합니다."
+      : efficiencyScore >= 65
+        ? "기본 생산은 가능하지만 일부 장치 부하가 높아지는 구간이 있습니다. 공급량과 냉각 조건의 추가 최적화가 필요합니다."
+        : "반응기 또는 하류 공정 병목이 자주 발생했습니다. 생산량보다 안전 운전 범위를 먼저 확보해야 합니다.";
+  elements.reportCauseList.innerHTML = buildCauseFeedback(c, metrics, averageYield, safetyScore, targetProgress)
+    .map((item) => `<li>${item}</li>`)
+    .join("");
+  elements.conceptFeedback.innerHTML = buildConceptFeedback(c, metrics, averageYield)
+    .map((item) => `<article><h4>${item.title}</h4><ul>${item.points.map((point) => `<li>${point}</li>`).join("")}</ul></article>`)
+    .join("");
+  elements.operationRecord.innerHTML = buildOperationRecord(c)
+    .map((card) => `<div class="record-card"><span>${card[0]}</span><strong>${card[1]}</strong></div>`)
+    .join("");
+  elements.eventEvaluation.innerHTML = buildEventEvaluation()
+    .map((card) => `<div class="record-card"><span>${card[0]}</span><strong>${card[1]}</strong></div>`)
+    .join("");
+
+  elements.studentRecordText.textContent = `아스피린 합성 반응을 ${c.reactorVolumeL.toLocaleString("ko-KR")} L급 연속 공정으로 스케일업하는 시뮬레이터를 설계하고, Arrhenius 반응속도식, 발열 열수지, 결정화 과포화, Darcy 여과 저항, 건조 속도식을 통합해 공정 변수를 제어함. 평균 수율 ${fmt(averageYield)}%, 최고 병목 장치 ${unitName(metrics.bottleneck)}, 안전 운전 비율 ${safetyScore}%를 근거로 반응기 냉각과 하류 병목 제어의 중요성을 분석함.`;
+
+  const events = state.logs.length ? state.logs.slice().reverse() : [{ time: 0, title: "이벤트 없음", message: "운전 중 기록된 경고가 없습니다." }];
+  elements.reportEvents.innerHTML = events.map((log) => `<li>${String(log.time).padStart(2, "0")} h · ${log.title}: ${log.message}</li>`).join("");
+  elements.reportModal.classList.add("open");
+  elements.reportModal.setAttribute("aria-hidden", "false");
+}
+
+function buildOperationRecord(c) {
+  const avg = averageControlValues();
+  return [
+    ["평균 원료 유입", state.controlSamples ? `${fmt(avg.feedRate)} kg/h` : "기록 없음"],
+    ["평균 냉각수 유량", state.controlSamples ? percent(avg.coolingFlow, 1) : "기록 없음"],
+    ["평균 촉매 투입", state.controlSamples ? percent(avg.catalystLoading, 1) : "기록 없음"],
+    ["최종 투입비", `${fmt(c.reactantRatio, 2)} eq`],
+    ["평균 결정화 냉각", state.controlSamples ? percent(avg.coolingRate, 1) : "기록 없음"],
+    ["평균 여과 압력", state.controlSamples ? percent(avg.filterPressure, 1) : "기록 없음"],
+    ["평균 건조 열풍", state.controlSamples ? `${fmt(avg.dryerAirTemp)} ℃` : "기록 없음"],
+    ["인터록 발생", `${state.interlockCount} 회`],
+  ];
+}
+
+function buildEventEvaluation() {
+  const total = state.eventRecords.length;
+  const resolved = state.eventRecords.filter((event) => event.resolved).length;
+  const unresolved = total - resolved;
+  const durations = state.eventRecords.filter((event) => event.resolved && Number.isFinite(event.duration)).map((event) => event.duration);
+  const averageDuration = durations.length ? durations.reduce((sum, value) => sum + value, 0) / durations.length : 0;
+  const latestUnresolved = state.eventRecords.filter((event) => !event.resolved).map((event) => event.label).join(", ") || "없음";
+
+  return [
+    ["발생 이벤트", `${total} 건`],
+    ["해결 이벤트", `${resolved} 건`],
+    ["미해결 이벤트", `${unresolved} 건`],
+    ["평균 해결 시간", durations.length ? `${fmt(averageDuration)} h` : "해결 기록 없음"],
+    ["미해결 항목", latestUnresolved],
+    ["평가", unresolved === 0 && total > 0 ? "외란 대응 완료" : total === 0 ? "외란 없음" : "추가 제어 필요"],
+  ];
+}
+
+function buildCauseFeedback(c, metrics, averageYield, safetyScore, targetProgress) {
+  const feedback = [];
+  if (c.feedRate >= 72) {
+    feedback.push(`원료 유입 속도 ${Math.round(c.feedRate)} kg/h는 처리량을 높였지만 반응기 체류시간을 줄이고 하류 장치 부하를 키웠습니다. 연속 공정에서는 생산량 증가가 곧바로 안정 운전으로 이어지지 않습니다.`);
+  } else if (c.feedRate <= 38) {
+    feedback.push(`원료 유입 속도 ${Math.round(c.feedRate)} kg/h는 장치 부하를 낮추는 데 유리했지만, 목표 달성률 ${targetProgress}%처럼 생산량 확보에는 불리할 수 있습니다.`);
+  } else {
+    feedback.push(`원료 유입 속도 ${Math.round(c.feedRate)} kg/h는 생산량과 체류시간 사이의 균형을 비교적 안정적으로 유지한 조건입니다.`);
+  }
+
+  if (c.catalystLoading > 70 || metrics.reactorTempC > 90) {
+    feedback.push(`촉매 투입량 ${Math.round(c.catalystLoading)}%와 반응기 온도 ${fmt(metrics.reactorTempC)}℃ 조건은 반응속도 증가와 함께 반응열·부반응 위험을 키웠습니다.`);
+  } else if (c.coolingFlow >= 65 && metrics.loads.reactor < 78) {
+    feedback.push(`냉각수 유량 ${Math.round(c.coolingFlow)}% 조건에서 반응기 부하가 ${Math.round(metrics.loads.reactor)}%로 관리되어 발열 반응의 열수지가 안정적으로 유지되었습니다.`);
+  }
+
+  if (c.reactantRatio < 0.95 || c.reactantRatio > 1.2) {
+    feedback.push(`아세트산무수물 투입비 ${fmt(c.reactantRatio, 2)} eq는 1:1 반응식에서 벗어나 제한 반응물 또는 잔류 물질 문제를 만들 수 있어 평균 수율 ${fmt(averageYield)}%에 영향을 줍니다.`);
+  }
+
+  if (metrics.loads.filter >= 80 || metrics.cakeResistance >= 2.2) {
+    feedback.push(`여과기 부하 ${Math.round(metrics.loads.filter)}%, 케이크 저항 ${fmt(metrics.cakeResistance, 2)} 조건은 결정층 축적으로 여과 플럭스가 감소한 상태입니다. 이 경우 상류 공정에도 역압성 부담이 전달됩니다.`);
+  }
+
+  if (metrics.moisture > 7 || metrics.moisture < 3 || metrics.dryerTempC > 82) {
+    const moistureState = metrics.moisture < 3 ? "과건조" : metrics.moisture > 7 ? "건조 부족" : "온도 과부하";
+    feedback.push(`건조기 온도 ${fmt(metrics.dryerTempC)}℃, 잔류 수분 ${fmt(metrics.moisture)}% 조건은 ${moistureState} 위험을 보여줍니다. 최종 제품은 수분이 많아도 문제지만, 너무 낮아도 과건조로 결정 품질과 취급성이 떨어질 수 있습니다.`);
+  }
+
+  if (safetyScore < 70) {
+    feedback.push(`안전 운전 비율 ${safetyScore}%는 여러 장치가 정상 부하 범위(40~70%)를 벗어난 시간이 길었다는 뜻입니다. 생산량보다 병목 장치의 부하 제어가 우선입니다.`);
+  }
+
+  return feedback.slice(0, 6);
+}
+
+function buildConceptFeedback(c, metrics, averageYield) {
+  return [
+    {
+      title: "반응속도와 전환율",
+      points: [
+        `이번 운전의 최종 전환율은 <strong>${fmt(metrics.conversion)}%</strong>입니다. 전환율은 투입된 반응물 중 실제로 아스피린 생성 반응에 참여한 비율입니다.`,
+        `촉매 투입량 <strong>${Math.round(c.catalystLoading)}%</strong>와 반응기 온도 <strong>${fmt(metrics.reactorTempC)}℃</strong>가 높아지면 Arrhenius 식에서 반응속도상수 k가 커져 반응은 빨라집니다.`,
+        `하지만 반응이 빨라질수록 발열도 커지므로, 고온 상태가 오래 유지되면 부반응과 수율 손실이 생깁니다. 따라서 “빠른 반응”보다 “제어 가능한 반응속도”가 더 중요합니다.`,
+      ],
+    },
+    {
+      title: "열수지",
+      points: [
+        `아스피린 합성은 발열 반응으로 보았기 때문에 반응기에서는 <strong>생성되는 열(Q반응)</strong>과 <strong>냉각으로 제거되는 열(Q냉각)</strong>의 균형이 핵심입니다.`,
+        `냉각수 유량은 <strong>${Math.round(c.coolingFlow)}%</strong>였고, 최종 반응기 온도는 <strong>${fmt(metrics.reactorTempC)}℃</strong>입니다. 냉각이 부족하면 온도가 올라가고, 온도가 올라가면 다시 반응속도가 빨라지는 악순환이 생길 수 있습니다.`,
+        `이것이 대량생산에서 냉각 설계가 중요한 이유입니다. 실험실에서는 플라스크를 식히면 되지만, 큰 반응기에서는 내부 열을 밖으로 빼내는 속도가 제한됩니다.`,
+      ],
+    },
+    {
+      title: "물질수지와 수율",
+      points: [
+        `아세트산무수물 투입비는 <strong>${fmt(c.reactantRatio, 2)} eq</strong>입니다. eq는 살리실산 1 mol에 대해 아세트산무수물을 몇 mol 넣었는지 나타내는 값입니다.`,
+        `반응식은 1:1 관계이므로 한쪽이 부족하면 그 물질이 제한 반응물이 됩니다. 제한 반응물이 정해지면 이론적으로 만들 수 있는 아스피린 최대량도 함께 정해집니다.`,
+        `평균 공정 수율 <strong>${fmt(averageYield)}%</strong>는 반응기에서의 전환율뿐 아니라 결정화 손실, 여과 손실, 건조 중 품질 손실까지 합쳐진 결과입니다. 그래서 전환율이 높아도 최종 수율은 낮아질 수 있습니다.`,
+      ],
+    },
+    {
+      title: "결정화",
+      points: [
+        `결정화기 냉각 속도는 <strong>${Math.round(c.coolingRate)}%</strong>, 최종 결정화 효율은 <strong>${fmt(metrics.crystalEfficiency)}%</strong>입니다.`,
+        `온도를 낮추면 아스피린의 용해도가 감소하여 용액 속에 녹아 있던 물질이 결정으로 나오기 쉬워집니다. 이 상태를 과포화라고 볼 수 있습니다.`,
+        `다만 냉각을 무조건 세게 하는 것이 좋은 것은 아닙니다. 너무 빠른 냉각은 작은 결정이 많이 생기게 하여 여과가 어려워질 수 있고, 너무 약한 냉각은 결정 생성이 부족해 다음 단계 생산량이 줄어듭니다.`,
+      ],
+    },
+    {
+      title: "여과와 건조",
+      points: [
+        `여과 압력은 <strong>${Math.round(c.filterPressure)}%</strong>, 케이크 저항은 <strong>${fmt(metrics.cakeResistance, 2)}</strong>입니다. 여과 압력을 높이면 액체를 밀어내는 힘은 커지지만, 결정층이 쌓이면 흐름을 방해하는 저항도 커집니다.`,
+        `Darcy 법칙 관점에서는 흐름이 압력차에 비례하고 저항에 반비례합니다. 즉, 압력을 올려도 케이크 저항이 너무 커지면 실제 처리량은 기대만큼 증가하지 않을 수 있습니다.`,
+        `건조기 열풍 온도는 <strong>${Math.round(c.dryerAirTemp)}℃</strong>, 최종 잔류 수분은 <strong>${fmt(metrics.moisture)}%</strong>입니다. 온도를 높이면 수분 제거는 빨라지지만, 과열되거나 잔류 수분이 3% 미만으로 낮아지면 과건조로 결정 품질과 취급성이 떨어질 수 있습니다.`,
+      ],
+    },
+  ];
+}
+
+function closeReport() {
+  elements.reportModal.classList.remove("open");
+  elements.reportModal.setAttribute("aria-hidden", "true");
+}
+
+function unitName(key) {
+  return UNIT_NAMES[key] || UNIT_NAMES.none;
+}
+
+function handleControlInput(input) {
+  state.lastMetrics = calculateStep();
+  if (evaluateEventResolution(state.lastMetrics)) state.lastMetrics = calculateStep();
+  if (state.running && input === controls.simSpeed) startSimulation();
+  render();
+}
+
+function clearLog() {
+  state.logs = [];
+  renderAlarmLog();
+}
+
+function copyPortfolioSentence() {
+  navigator.clipboard.writeText(elements.studentRecordText.textContent || "");
+  addLog("리포트 문장 복사", "포트폴리오 기록 문장을 클립보드에 복사했습니다.", "success");
+}
+
+function switchTab(tab, activeButton) {
+  document.querySelectorAll(".tab-btn").forEach((button) => button.classList.toggle("active", button === activeButton));
+  Object.entries(tabs).forEach(([key, panel]) => panel.classList.toggle("active", key === tab));
+}
+
+function bindEvents() {
+  Object.values(controls).forEach((input) => {
+    input.addEventListener("input", () => handleControlInput(input));
+  });
+
+  buttons.start.addEventListener("click", startSimulation);
+  buttons.pause.addEventListener("click", pauseSimulation);
+  buttons.stop.addEventListener("click", finishSimulation);
+  buttons.reset.addEventListener("click", resetSimulation);
+  buttons.coolant.addEventListener("click", applyEmergencyCoolant);
+  buttons.clearLog.addEventListener("click", clearLog);
+  buttons.closeReport.addEventListener("click", closeReport);
+  buttons.copyRecord.addEventListener("click", copyPortfolioSentence);
+
+  document.querySelectorAll(".tab-btn").forEach((button) => {
+    button.addEventListener("click", () => switchTab(button.dataset.tab, button));
+  });
+}
+
+function initApp() {
+  bindEvents();
+  render();
+}
+
+initApp();
+
+    </script>
+  </body>
+</html>

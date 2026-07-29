@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>아스피린 대량생산 4단계 연속 공정 제어 시뮬레이터</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Chemical Engineering Scale-up Lab</p>
+          <h1>아스피린 대량생산 4단계 연속 공정 제어 시뮬레이터</h1>
+        </div>
+        <div class="system-panel" aria-label="시뮬레이션 시스템 제어">
+          <div class="timebox">
+            <span>공정 시간</span>
+            <strong id="elapsedTime">00 h</strong>
+          </div>
+          <button class="btn primary" id="startBtn" type="button">시작</button>
+          <button class="btn" id="pauseBtn" type="button">일시정지</button>
+          <button class="btn" id="stopBtn" type="button">종료</button>
+          <button class="btn ghost" id="resetBtn" type="button">초기화</button>
+        </div>
+      </header>
+
+      <nav class="app-tabs" aria-label="앱 화면 선택">
+        <button class="tab-btn active" type="button" data-tab="simulator">시뮬레이터</button>
+        <button class="tab-btn" type="button" data-tab="learning">학습</button>
+        <button class="tab-btn" type="button" data-tab="inquiry">탐구</button>
+        <button class="tab-btn" type="button" data-tab="flow">상세 흐름도</button>
+      </nav>
+
+      <section class="tab-panel active" id="simulatorTab">
+        <main class="workspace">
+          <section class="setup-panel" aria-labelledby="setupTitle">
+            <div>
+              <p class="eyebrow">Scale-up Setup</p>
+              <h2 id="setupTitle">초기 설비 조건</h2>
+            </div>
+            <div class="setup-controls">
+              <label>
+                목표 생산량
+                <span><input id="targetAmount" type="number" min="10" max="50000" step="10" value="1000" /> kg</span>
+              </label>
+              <label>
+                반응기 부피
+                <span><input id="reactorVolume" type="number" min="100" max="100000" step="100" value="5000" /> L</span>
+              </label>
+              <label>
+                운전 배속
+                <span>
+                  <select id="simSpeed">
+                    <option value="1">1x</option>
+                    <option value="2">2x</option>
+                    <option value="4">4x</option>
+                  </select>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <div class="metrics-grid" aria-label="누적 공정 성과">
+            <div class="metric"><span>누적 아스피린 생산량</span><strong id="totalProduct">0 g</strong></div>
+            <div class="metric"><span>실시간 수율</span><strong id="currentYield">0.0 %</strong></div>
+            <div class="metric"><span>안전 운전 비율</span><strong id="safeRatio">100 %</strong></div>
+            <div class="metric"><span>병목 장치</span><strong id="bottleneck">없음</strong></div>
+          </div>
+
+          <section class="process-area" aria-labelledby="processTitle">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">PFD Monitor</p>
+                <h2 id="processTitle">4단계 연속 공정 흐름도</h2>
+              </div>
+              <div class="status-strip">
+                <span id="runState" class="status-pill neutral">대기</span>
+                <span id="activeEvent" class="status-pill neutral">이벤트 없음</span>
+              </div>
+            </div>
+
+            <div class="pipeline" aria-label="아스피린 연속 공정 파이프라인">
+              <article class="unit-card" id="unit-reactor">
+                <div class="unit-top">
+                  <span class="unit-no">01</span>
+                  <span class="unit-badge" data-unit-status="reactor">Stable</span>
+                </div>
+                <h3>반응기</h3>
+                <p>살리실산과 아세트산무수물의 에스테르화, Arrhenius 속도식과 발열 열수지 반영</p>
+                <dl class="unit-data">
+                  <div><dt>온도</dt><dd id="reactorTemp">70.0 ℃</dd></div>
+                  <div><dt>부하</dt><dd id="reactorLoad">52 %</dd></div>
+                  <div><dt>전환율</dt><dd id="conversion">71 %</dd></div>
+                </dl>
+                <div class="gauge"><span id="reactorGauge"></span></div>
+              </article>
+
+              <div class="pipe"><span id="flow1"><small>반응 혼합물</small><strong>0.0 kg/h</strong></span></div>
+
+              <article class="unit-card" id="unit-crystallizer">
+                <div class="unit-top">
+                  <span class="unit-no">02</span>
+                  <span class="unit-badge" data-unit-status="crystallizer">Stable</span>
+                </div>
+                <h3>결정화기</h3>
+                <p>냉각에 따른 용해도 감소, 과포화, 결정 생성 병목 반영</p>
+                <dl class="unit-data">
+                  <div><dt>온도</dt><dd id="crystalTemp">42.0 ℃</dd></div>
+                  <div><dt>부하</dt><dd id="crystalLoad">48 %</dd></div>
+                  <div><dt>결정화</dt><dd id="crystalYield">76 %</dd></div>
+                </dl>
+                <div class="gauge"><span id="crystalGauge"></span></div>
+              </article>
+
+              <div class="pipe"><span id="flow2"><small>결정 섞인 액체</small><strong>0.0 kg/h</strong></span></div>
+
+              <article class="unit-card" id="unit-filter">
+                <div class="unit-top">
+                  <span class="unit-no">03</span>
+                  <span class="unit-badge" data-unit-status="filter">Stable</span>
+                </div>
+                <h3>여과기</h3>
+                <p>Darcy 법칙 기반 여과 플럭스, 케이크 저항, 막힘 이벤트 반영</p>
+                <dl class="unit-data">
+                  <div><dt>압력</dt><dd id="filterPressure">54 kPa</dd></div>
+                  <div><dt>부하</dt><dd id="filterLoad">50 %</dd></div>
+                  <div><dt>케이크 저항</dt><dd id="cakeResistance">1.00</dd></div>
+                </dl>
+                <div class="gauge"><span id="filterGauge"></span></div>
+              </article>
+
+              <div class="pipe"><span id="flow3"><small>물기 있는 결정</small><strong>0.0 kg/h</strong></span></div>
+
+              <article class="unit-card" id="unit-dryer">
+                <div class="unit-top">
+                  <span class="unit-no">04</span>
+                  <span class="unit-badge" data-unit-status="dryer">Stable</span>
+                </div>
+                <h3>건조기</h3>
+                <p>1차 속도식 기반 수분 제거, 과열·과건조 품질 손실 반영</p>
+                <dl class="unit-data">
+                  <div><dt>온도</dt><dd id="dryerTemp">64.0 ℃</dd></div>
+                  <div><dt>부하</dt><dd id="dryerLoad">46 %</dd></div>
+                  <div><dt>수분</dt><dd id="moisture">8.0 %</dd></div>
+                </dl>
+                <div class="gauge"><span id="dryerGauge"></span></div>
+              </article>
+            </div>
+
+            <div class="operations-grid" aria-label="공정 운전 보조 패널">
+              <section class="target-panel" aria-labelledby="targetTitle">
+                <h2 id="targetTitle">운전 목표</h2>
+                <ul id="targetList" class="target-list"></ul>
+              </section>
+
+              <section class="model-panel" aria-labelledby="modelTitle">
+                <h2 id="modelTitle">모델 계산 핵심</h2>
+                <ul>
+                  <li><strong>반응속도:</strong> Arrhenius 식</li>
+                  <li><strong>투입비:</strong> 제한 반응물과 이론 생산량 결정</li>
+                  <li><strong>전환율:</strong> 체류시간 기반 1차 근사</li>
+                  <li><strong>열수지:</strong> 정규화된 반응열·냉각열 차이</li>
+                  <li><strong>여과:</strong> 압력차와 저항의 균형</li>
+                  <li><strong>건조:</strong> 건조 부족과 과건조 품질 손실 균형</li>
+                </ul>
+              </section>
+
+              <section class="alarm-panel" aria-labelledby="alarmTitle">
+                <div class="section-head compact">
+                  <h2 id="alarmTitle">이벤트 및 경고</h2>
+                  <button id="clearLogBtn" class="text-btn" type="button">로그 지우기</button>
+                </div>
+                <div class="interlock-inline" aria-label="비상 냉각 인터록">
+                  <p id="interlockHint">반응기 부하 100% 또는 150℃ 이상이면 인터록이 작동합니다.</p>
+                  <button class="btn danger" id="coolantBtn" type="button" disabled>비상 냉각수</button>
+                </div>
+                <div id="eventChecklist" class="event-checklist" aria-live="polite"></div>
+                <div id="alarmLog" class="alarm-log" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <aside class="control-console" aria-labelledby="controlTitle">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Control Console</p>
+                <h2 id="controlTitle">공정 제어 콘솔</h2>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <label for="feedRate"><span>원료 유입 속도</span><strong id="feedRateValue">55 kg/h</strong></label>
+              <input id="feedRate" type="range" min="0" max="100" step="1" value="55" />
+              <p>처리량과 반응기 체류시간을 동시에 바꿉니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="coolingFlow"><span>반응기 냉각수 유량</span><strong id="coolingFlowValue">62 %</strong></label>
+              <input id="coolingFlow" type="range" min="0" max="100" step="1" value="62" />
+              <p>발열 반응에서 제거되는 열량을 조절합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="catalystLoading"><span>촉매 투입량</span><strong id="catalystLoadingValue">45 %</strong></label>
+              <input id="catalystLoading" type="range" min="0" max="100" step="1" value="45" />
+              <p>반응속도를 높이지만 과도하면 반응열과 부반응 위험도 증가합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="reactantRatio"><span>아세트산무수물 투입비</span><strong id="reactantRatioValue">1.08 eq</strong></label>
+              <input id="reactantRatio" type="range" min="80" max="140" step="1" value="108" />
+              <p>살리실산 1 mol 대비 아세트산무수물 당량을 조절합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="coolingRate"><span>결정화기 냉각 속도</span><strong id="coolingRateValue">58 %</strong></label>
+              <input id="coolingRate" type="range" min="0" max="100" step="1" value="58" />
+              <p>용해도 감소와 과포화 형성 속도를 제어합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="filterPressureControl"><span>여과 압력</span><strong id="filterPressureValue">54 %</strong></label>
+              <input id="filterPressureControl" type="range" min="0" max="100" step="1" value="54" />
+              <p>여과 속도를 높이지만 케이크 저항 누적도 증가합니다.</p>
+            </div>
+
+            <div class="slider-group">
+              <label for="dryerAirTemp"><span>건조기 열풍 온도</span><strong id="dryerAirTempValue">68 ℃</strong></label>
+              <input id="dryerAirTemp" type="range" min="40" max="100" step="1" value="68" />
+              <p>잔류 수분을 낮추지만 82℃ 이상 또는 3% 미만 과건조에서는 품질 손실이 커집니다.</p>
+            </div>
+          </aside>
+        </main>
+      </section>
+
+      <section class="tab-panel" id="learningTab" aria-labelledby="learningTitle">
+        <main class="learning-layout">
+          <section class="learning-hero">
+            <p class="eyebrow">Concept Notes</p>
+            <h2 id="learningTitle">아스피린 합성과 연속 공정 이해</h2>
+            <p>시뮬레이터의 숫자가 어떤 화학·공학 개념을 뜻하는지, 반응식과 공정 계산식 중심으로 정리한 학습 화면입니다.</p>
+          </section>
+
+          <div class="learning-grid">
+            <article class="lesson-card">
+              <h3>1. 아스피린 합성 반응</h3>
+              <p>아스피린은 살리실산의 페놀성 -OH가 아세트산무수물에 의해 아세틸화되어 생성됩니다. 부산물로 아세트산이 생기며, 반응은 산 촉매 조건에서 더 빠르게 진행됩니다.</p>
+              <div class="formula math">
+                <span>C<sub>7</sub>H<sub>6</sub>O<sub>3</sub></span>
+                <span>+</span>
+                <span>(CH<sub>3</sub>CO)<sub>2</sub>O</span>
+                <span>→</span>
+                <span>C<sub>9</sub>H<sub>8</sub>O<sub>4</sub></span>
+                <span>+</span>
+                <span>CH<sub>3</sub>COOH</span>
+              </div>
+              <p class="note">살리실산 1 mol과 아세트산무수물 1 mol이 반응하여 아스피린 1 mol을 만든다고 두는 1:1:1 물질수지가 기본입니다. mol은 입자 수를 세는 화학량 단위입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>2. 물질의 특성</h3>
+              <p>공정 설계에서는 물질의 상태, 용해도, 반응성, 열안정성을 함께 봅니다. 아스피린은 냉각 시 결정으로 분리하기 좋지만, 수분과 고온 조건에서는 가수분해가 일어날 수 있습니다.</p>
+              <ul>
+                <li>살리실산 C<sub>7</sub>H<sub>6</sub>O<sub>3</sub>: 고체 원료, 제한 반응물이 될 수 있음</li>
+                <li>아세트산무수물 C<sub>4</sub>H<sub>6</sub>O<sub>3</sub>: 액체 원료, 물과 반응하므로 수분 관리 필요</li>
+                <li>아스피린 C<sub>9</sub>H<sub>8</sub>O<sub>4</sub>: 결정화·여과·건조로 분리하는 목표 생성물</li>
+                <li>아세트산 CH<sub>3</sub>COOH: 모액으로 제거되는 부산물</li>
+              </ul>
+            </article>
+
+            <article class="lesson-card">
+              <h3>3. 4단계 연속 공정이 필요한 이유</h3>
+              <p>반응기에서 아스피린이 생성되어도 곧바로 최종 제품이 되지는 않습니다. 반응 혼합물에는 미반응 원료, 부산물, 용매, 수분이 함께 존재하므로 분리·정제·건조가 필요합니다.</p>
+              <ol>
+                <li>반응기: 목표 물질을 생성한다.</li>
+                <li>결정화기: 용액 속 생성물을 고체 결정으로 만든다.</li>
+                <li>여과기: 결정과 모액을 분리한다.</li>
+                <li>건조기: 잔류 수분을 줄여 최종 제품을 만든다.</li>
+              </ol>
+            </article>
+
+            <article class="lesson-card">
+              <h3>4. 물질수지와 수율</h3>
+              <p>살리실산과 아세트산무수물의 몰 유량을 비교해 더 적은 쪽을 제한 반응물로 둡니다. 제한 반응물 기준 이론 생산량과 실제 생산량을 비교하면 수율을 얻습니다.</p>
+              <div class="formula math">
+                <span>n<sub>SA</sub></span>
+                <span>=</span>
+                <span class="frac"><span class="num">m<sub>SA</sub></span><span class="den">138.12</span></span>
+                <span>,</span>
+                <span>n<sub>AA</sub></span>
+                <span>=</span>
+                <span class="frac"><span class="num">m<sub>AA</sub></span><span class="den">102.09</span></span>
+              </div>
+              <div class="formula math">
+                <span>n<sub>limiting</sub></span>
+                <span>=</span>
+                <span>min(n<sub>SA</sub>, n<sub>AA</sub>)</span>
+              </div>
+              <div class="formula math">
+                <span>m<sub>aspirin,theory</sub></span>
+                <span>=</span>
+                <span>n<sub>limiting</sub></span>
+                <span>×</span>
+                <span>180.16</span>
+              </div>
+              <div class="formula math">
+                <span>수율(%)</span>
+                <span>=</span>
+                <span class="frac"><span class="num">m<sub>aspirin,actual</sub></span><span class="den">m<sub>aspirin,theory</sub></span></span>
+                <span>×</span>
+                <span>100</span>
+              </div>
+              <p class="note">SA는 salicylic acid(살리실산), AA는 acetic anhydride(아세트산무수물), m은 질량, n은 몰수입니다. 138.12, 102.09, 180.16은 각각 살리실산·아세트산무수물·아스피린의 몰질량(g/mol)입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>5. 반응속도식</h3>
+              <p>온도가 높아지면 활성화에너지를 넘는 분자 비율이 증가해 반응속도상수 k가 커집니다. 그러나 대량 공정에서는 온도 상승이 반응 촉진과 열폭주 위험을 동시에 가져옵니다.</p>
+              <div class="formula math">
+                <span>k</span>
+                <span>=</span>
+                <span>A</span>
+                <span>e<sup>-<span class="frac"><span class="num">E<sub>a</sub></span><span class="den">RT</span></span></sup></span>
+              </div>
+              <div class="formula math">
+                <span>r<sub>A</sub></span>
+                <span>=</span>
+                <span>k</span>
+                <span>·</span>
+                <span>C<sub>SA</sub></span>
+                <span>·</span>
+                <span>C<sub>AA</sub></span>
+              </div>
+              <p class="note">Arrhenius는 온도와 반응속도상수의 관계식입니다. k는 반응속도상수, A는 빈도인자, e는 자연상수, E<sub>a</sub>는 활성화에너지, R은 기체상수, T는 절대온도(K), r<sub>A</sub>는 반응속도, C는 농도입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>6. 전환율</h3>
+              <p>전환율 X는 제한 반응물 중 실제 반응한 비율입니다. 연속 반응기에서는 공급량이 커질수록 체류시간 τ가 짧아져 전환율이 낮아질 수 있습니다.</p>
+              <div class="formula math">
+                <span>X</span>
+                <span>=</span>
+                <span class="frac"><span class="num">n<sub>in</sub> - n<sub>out</sub></span><span class="den">n<sub>in</sub></span></span>
+              </div>
+              <div class="formula math">
+                <span>τ</span>
+                <span>=</span>
+                <span class="frac"><span class="num">V</span><span class="den">F</span></span>
+              </div>
+              <div class="formula math">
+                <span>X</span>
+                <span>=</span>
+                <span>1</span>
+                <span>-</span>
+                <span>e<sup>-kτ</sup></span>
+              </div>
+              <p class="note">X는 전환율, n<sub>in</sub>은 들어온 몰수, n<sub>out</sub>은 반응하지 않고 나간 몰수, τ는 체류시간, V는 반응기 부피, F는 유량입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>7. 열수지와 냉각</h3>
+              <p>발열 반응에서는 생성되는 열과 제거되는 열의 균형이 핵심입니다. 스케일업하면 부피는 크게 증가하지만 열을 빼내는 표면적은 상대적으로 덜 증가하여 냉각이 어려워집니다.</p>
+              <div class="formula math">
+                <span>ρC<sub>p</sub>V</span>
+                <span>·</span>
+                <span class="frac"><span class="num">dT</span><span class="den">dt</span></span>
+                <span>=</span>
+                <span>Q<sub>reaction</sub></span>
+                <span>-</span>
+                <span>Q<sub>removed</sub></span>
+                <span>-</span>
+                <span>Q<sub>loss</sub></span>
+              </div>
+              <div class="formula math">
+                <span>Q<sub>reaction</sub></span>
+                <span>=</span>
+                <span>-ΔH<sub>rxn</sub></span>
+                <span>·</span>
+                <span>r</span>
+                <span>·</span>
+                <span>V</span>
+              </div>
+              <div class="formula math">
+                <span>Q<sub>removed</sub></span>
+                <span>=</span>
+                <span>U</span>
+                <span>·</span>
+                <span>A</span>
+                <span>·</span>
+                <span>(T<sub>reactor</sub> - T<sub>coolant</sub>)</span>
+              </div>
+              <p class="note">ρ는 밀도, C<sub>p</sub>는 비열, dT/dt는 시간에 따른 온도 변화율입니다. Q는 열량 또는 열전달률, U는 총괄열전달계수, A는 열전달 면적입니다. 이 앱은 실제 설계 단위계 대신 교육용 정규화 열수지 지표로 온도 변화를 계산하며, 냉각수 유량을 높이면 U 또는 유효 열전달이 증가한 것으로 모델링했습니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>8. 결정화</h3>
+              <p>결정화는 용해도보다 실제 농도가 커지는 과포화 상태에서 일어납니다. 냉각은 과포화를 만들지만, 너무 급격한 냉각은 미세 결정과 점도 상승을 유발해 여과 병목으로 이어질 수 있습니다.</p>
+              <div class="formula math">
+                <span>S</span>
+                <span>=</span>
+                <span class="frac"><span class="num">C</span><span class="den">C<sub>sat</sub>(T)</span></span>
+              </div>
+              <div class="formula math">
+                <span>S &gt; 1</span>
+                <span>이면 과포화, 결정 성장 가능</span>
+              </div>
+              <div class="formula math">
+                <span>결정화율</span>
+                <span>∝</span>
+                <span>max(C - C<sub>sat</sub>(T), 0)</span>
+              </div>
+              <p class="note">S는 supersaturation ratio(과포화비), C는 반응기 출력량에서 추정한 생성물 농도 지표, C<sub>sat</sub>(T)는 해당 온도에서의 포화 농도입니다. 앱에서는 실제 용해도 데이터표 대신 온도가 낮아질수록 C<sub>sat</sub>가 감소하는 교육용 근사식을 사용했습니다. ∝는 “비례한다”는 뜻입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>9. 여과와 Darcy 법칙</h3>
+              <p>여과는 압력차로 액체를 통과시키고 고체 결정을 붙잡는 과정입니다. 필터 위에 쌓이는 결정층을 필터 케이크라고 하며, 케이크가 두꺼워질수록 저항이 커집니다.</p>
+              <div class="formula math">
+                <span>J</span>
+                <span>=</span>
+                <span class="frac"><span class="num">ΔP</span><span class="den">μ(R<sub>m</sub> + R<sub>c</sub>)</span></span>
+              </div>
+              <div class="formula math">
+                <span>R<sub>c</sub></span>
+                <span>=</span>
+                <span class="frac"><span class="num">α · m<sub>cake</sub></span><span class="den">A<sub>filter</sub></span></span>
+              </div>
+              <p class="note">Darcy 법칙은 다공성 층을 지나는 유체 흐름을 설명합니다. J는 여과 플럭스, ΔP는 압력차, μ는 점도, R<sub>m</sub>은 여재 저항, R<sub>c</sub>는 필터 케이크 저항, α는 케이크의 비저항, A<sub>filter</sub>는 여과 면적입니다.</p>
+            </article>
+
+            <article class="lesson-card">
+              <h3>10. 건조와 최종 품질</h3>
+              <p>여과된 결정에는 수분과 잔류 모액이 남아 있습니다. 건조는 이를 제거하는 단계입니다. 온도를 높이면 건조 속도는 빨라지지만, 지나친 열이나 너무 낮은 잔류 수분은 제품 품질 저하를 만들 수 있습니다.</p>
+              <div class="formula math">
+                <span class="frac"><span class="num">dM</span><span class="den">dt</span></span>
+                <span>=</span>
+                <span>-k<sub>d</sub>(M - M<sub>eq</sub>)</span>
+              </div>
+              <div class="formula math">
+                <span>M(t)</span>
+                <span>=</span>
+                <span>M<sub>eq</sub></span>
+                <span>+</span>
+                <span>(M<sub>0</sub> - M<sub>eq</sub>)</span>
+                <span>e<sup>-k<sub>d</sub>t</sup></span>
+              </div>
+              <p class="note">M은 수분 함량, M<sub>0</sub>는 초기 수분, M<sub>eq</sub>는 평형 수분, k<sub>d</sub>는 건조 속도상수, t는 시간입니다. 시뮬레이터에서는 잔류 수분 3~7%를 목표 범위로 두고, 3% 미만은 과건조에 따른 품질 손실로 처리합니다.</p>
+            </article>
+
+            <article class="lesson-card glossary-card">
+              <h3>11. 영어 약어와 수식 기호 정리</h3>
+              <dl class="term-list">
+                <div><dt>Feed</dt><dd>원료 유입. 반응기로 들어가는 살리실산·아세트산무수물 흐름입니다.</dd></div>
+                <div><dt>Flow rate</dt><dd>단위 시간당 흐르는 양입니다. 이 앱에서는 kg/h로 표시합니다.</dd></div>
+                <div><dt>Load</dt><dd>장치가 감당해야 하는 부담 정도입니다. 100%에 가까우면 병목 또는 위험 상태입니다.</dd></div>
+                <div><dt>PFD</dt><dd>Process Flow Diagram의 약어입니다. 공정 장치와 물질 흐름을 한 장에 정리한 공정 흐름도입니다.</dd></div>
+                <div><dt>Scale-up</dt><dd>실험실 규모 반응을 더 큰 생산 규모로 확대하는 설계 과정입니다.</dd></div>
+                <div><dt>Interlock</dt><dd>위험 조건에서 장치를 자동으로 멈추거나 제한하는 안전 장치입니다.</dd></div>
+                <div><dt>Yield</dt><dd>이론적으로 만들 수 있는 양 대비 실제로 얻은 양의 비율입니다.</dd></div>
+                <div><dt>Conversion</dt><dd>투입된 반응물 중 실제로 반응한 비율입니다.</dd></div>
+                <div><dt>Residence time</dt><dd>반응물이 반응기 안에 머무르는 평균 시간입니다. 수식에서는 τ로 표시했습니다.</dd></div>
+                <div><dt>Supersaturation</dt><dd>용액에 녹아 있는 양이 포화 용해도보다 큰 상태입니다. 결정화가 시작되기 쉬운 조건입니다.</dd></div>
+                <div><dt>Reaction liquor</dt><dd>반응액입니다. 반응기에서 나온 원료, 생성물, 부산물, 용매가 섞인 액체 상태의 흐름입니다.</dd></div>
+                <div><dt>Slurry</dt><dd>슬러리입니다. 아스피린 결정 같은 고체 입자와 모액 같은 액체가 함께 섞여 흐르는 상태입니다.</dd></div>
+                <div><dt>Wet cake</dt><dd>젖은 케이크입니다. 여과 후 모액은 대부분 빠졌지만 결정 사이에 수분이 아직 남아 있는 고체층입니다.</dd></div>
+                <div><dt>Quench</dt><dd>반응을 멈추거나 남은 반응성 물질을 처리하는 종료 조작입니다.</dd></div>
+                <div><dt>Flux</dt><dd>단위 면적당 통과 유량입니다. 여과 성능을 나타내는 값입니다.</dd></div>
+                <div><dt>Mother liquor</dt><dd>결정을 걸러낸 뒤 남는 액체입니다. 이 앱에서는 모액으로 표시했습니다.</dd></div>
+                <div><dt>Assay</dt><dd>제품 중 목표 성분이 차지하는 함량 또는 순도 평가입니다.</dd></div>
+              </dl>
+            </article>
+
+            <article class="lesson-card glossary-card">
+              <h3>12. 시뮬레이터 모델 가정과 정규화 계수</h3>
+              <p>이 앱은 실제 공장 설계 검증용 모델이 아니라, 반응속도·열수지·물질수지·분리공정의 방향성을 학습하기 위한 교육용 동적 모델입니다. 따라서 일부 값은 실제 물성 데이터가 아니라 공정 현상이 화면에서 안정적으로 드러나도록 정규화한 계수입니다.</p>
+              <div class="table-wrap">
+                <table class="model-table">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>앱에서 쓰는 의미</th>
+                      <th>해석할 때 주의할 점</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>부하율</td>
+                      <td>각 장치가 감당하는 처리·열·분리 부담을 0~100% 중심으로 환산한 지표</td>
+                      <td>실제 장치 설계 부하가 아니라 병목 판단용 교육 지표입니다.</td>
+                    </tr>
+                    <tr>
+                      <td>열수지</td>
+                      <td>반응열, 냉각열, 외부 열손실의 차이를 정규화해 반응기 온도를 갱신</td>
+                      <td>절대 열량(kJ/h) 검증이 아니라 냉각 부족 시 온도 상승 방향을 보여줍니다.</td>
+                    </tr>
+                    <tr>
+                      <td>결정화</td>
+                      <td>생성물 농도 지표 C와 포화 농도 근사값 C<sub>sat</sub>(T)의 비로 과포화를 계산</td>
+                      <td>실제 아스피린 용해도 데이터표 대신 온도-용해도 관계를 단순화했습니다.</td>
+                    </tr>
+                    <tr>
+                      <td>여과</td>
+                      <td>Darcy 법칙의 압력차/저항 관계를 이용해 여과 처리량을 계산</td>
+                      <td>압력을 높이면 순간 유량은 증가하지만 케이크 저항 누적도 함께 커집니다.</td>
+                    </tr>
+                    <tr>
+                      <td>건조</td>
+                      <td>1차 속도식으로 수분을 줄이고, 3% 미만 수분은 과건조 품질 손실로 처리</td>
+                      <td>“수분은 낮을수록 좋다”가 아니라 목표 범위 3~7% 유지가 핵심입니다.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </main>
+      </section>
+
+      <section class="tab-panel" id="inquiryTab" aria-labelledby="inquiryTitle">
+        <main class="learning-layout">
+          <section class="learning-hero">
+            <p class="eyebrow">Inquiry Lab</p>
+            <h2 id="inquiryTitle">공정 변수 탐구 활동</h2>
+            <p>학습 탭에서 개념을 확인한 뒤, 이 탭의 질문을 따라 가설을 세우고 시뮬레이터에서 직접 검증합니다. 핵심은 “조작 전 예측 → 운전 → 결과 해석”입니다.</p>
+          </section>
+
+          <div class="inquiry-flow" aria-label="탐구 절차">
+            <article>
+              <strong>1. 예측</strong>
+              <p>변수를 바꾸기 전에 어떤 장치의 온도·부하·수율이 변할지 먼저 적습니다.</p>
+            </article>
+            <article>
+              <strong>2. 운전</strong>
+              <p>시뮬레이터 탭에서 10~20시간 정도 운전하며 이벤트와 병목 변화를 관찰합니다.</p>
+            </article>
+            <article>
+              <strong>3. 해석</strong>
+              <p>결과가 예측과 달랐다면 물질수지, 열수지, 여과 저항 중 어느 요인 때문인지 설명합니다.</p>
+            </article>
+          </div>
+
+          <div class="inquiry-grid">
+            <article class="inquiry-card">
+              <h3>탐구 1. 생산량과 병목</h3>
+              <p class="question">원료 유입 속도를 40 → 70 kg/h로 올리면 최종 생산량과 병목 장치는 어떻게 달라질까?</p>
+              <ul>
+                <li>예측: 체류시간은 짧아지고 하류 장치 부하는 커질 것이다.</li>
+                <li>관찰: 반응기 전환율, 여과기 부하, 최종 생산량을 비교한다.</li>
+                <li>해석: 생산량 증가가 수율 또는 안전 운전 비율을 희생했는지 판단한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 2. 냉각수와 발열 제어</h3>
+              <p class="question">냉각수 유량을 낮추면 반응속도와 반응기 온도는 어떤 관계를 보일까?</p>
+              <ul>
+                <li>예측: 온도가 오르면 k는 커지지만 열폭주 위험도 커진다.</li>
+                <li>관찰: 반응기 온도, 부하율, 인터록 발생 여부를 기록한다.</li>
+                <li>해석: 빠른 반응보다 제어 가능한 반응속도가 중요한 이유를 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 3. 결정화 냉각 속도</h3>
+              <p class="question">결정화기 냉각 속도가 너무 낮거나 너무 높으면 왜 모두 불리할까?</p>
+              <ul>
+                <li>예측: 낮은 냉각은 결정 생성 부족, 과도한 냉각은 미세 결정 증가를 유발한다.</li>
+                <li>관찰: 결정화 효율, 여과기 부하, 케이크 저항을 함께 본다.</li>
+                <li>해석: 결정화와 여과가 독립 장치가 아니라 연결된 공정임을 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 4. 여과 압력의 한계</h3>
+              <p class="question">여과 압력을 높이면 항상 처리량이 좋아질까?</p>
+              <ul>
+                <li>예측: 압력차가 커져 플럭스는 증가하지만 케이크 저항도 누적될 수 있다.</li>
+                <li>관찰: 여과기 부하, 케이크 저항, 상류 역압성 부담을 확인한다.</li>
+                <li>해석: Darcy 법칙에서 압력차와 저항이 동시에 중요함을 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 5. 건조와 품질 손실</h3>
+              <p class="question">건조기 온도를 높이면 수분은 줄지만 수율이 항상 좋아질까?</p>
+              <ul>
+                <li>예측: 수분 제거는 빨라지지만 82℃ 이상 또는 3% 미만 수분에서는 품질 손실이 생긴다.</li>
+                <li>관찰: 잔류 수분, 건조기 부하, 최종 수율을 비교한다.</li>
+                <li>해석: 과건조가 왜 “좋은 건조”가 아닌지 설명한다.</li>
+              </ul>
+            </article>
+
+            <article class="inquiry-card">
+              <h3>탐구 6. 최적 운전 조건 찾기</h3>
+              <p class="question">목표 생산량을 달성하면서 안전 운전 비율을 높이려면 어떤 조합이 적절할까?</p>
+              <ul>
+                <li>예측: 공급량, 냉각수, 결정화 냉각, 여과 압력을 한 번에 극단으로 두지 않는다.</li>
+                <li>관찰: 리포트의 목표 달성률, 평균 수율, 안전 운전 비율을 비교한다.</li>
+                <li>해석: 최고 생산량 조건과 최적 운전 조건이 다를 수 있음을 정리한다.</li>
+              </ul>
+            </article>
+          </div>
+
+          <section class="inquiry-record" aria-labelledby="recordTitle">
+            <h3 id="recordTitle">탐구 기록 양식</h3>
+            <div class="table-wrap">
+              <table class="model-table">
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th>기록할 내용</th>
+                    <th>예시</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>가설</td>
+                    <td>변수 변화가 어떤 결과를 만들지 한 문장으로 예측</td>
+                    <td>냉각수 유량을 낮추면 반응기 온도가 상승할 것이다.</td>
+                  </tr>
+                  <tr>
+                    <td>조작 변수</td>
+                    <td>직접 바꾼 슬라이더와 설정값</td>
+                    <td>원료 유입 70 kg/h, 냉각수 35%</td>
+                  </tr>
+                  <tr>
+                    <td>관찰 결과</td>
+                    <td>온도, 부하, 수율, 병목, 이벤트 발생 여부</td>
+                    <td>반응기 부하 92%, 여과기 병목 발생</td>
+                  </tr>
+                  <tr>
+                    <td>해석</td>
+                    <td>물질수지·열수지·여과 저항 중 원인 연결</td>
+                    <td>공급량 증가로 체류시간이 줄고 하류 부하가 증가했다.</td>
+                  </tr>
+                  <tr>
+                    <td>개선 조건</td>
+                    <td>다음 운전에서 바꿔볼 제어 전략</td>
+                    <td>공급량을 낮추고 냉각수 유량을 70% 이상으로 조정한다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </section>
+
+      <section class="tab-panel" id="flowTab" aria-labelledby="flowTitle">
+        <main class="learning-layout">
+          <section class="learning-hero">
+            <p class="eyebrow">Process Flow Diagram</p>
+            <h2 id="flowTitle">아스피린 대량생산 상세 공정 흐름도</h2>
+            <p>원료 입고와 용해부터 반응, 결정화, 여과, 건조, 품질검사, 분쇄, 혼합, 타정, 포장까지의 전체 흐름을 한 장의 공정 흐름도로 정리했습니다.</p>
+          </section>
+          <figure class="flow-figure">
+            <img src="./process-flow.svg" alt="아스피린 대량생산 4단계 연속 공정 상세 흐름도" />
+            <figcaption>시뮬레이터가 계산하는 아스피린 원료의약품 제조 공정과 실제 생산에서 추가될 수 있는 제형화·포장 단계를 함께 표시한 교육용 PFD입니다.</figcaption>
+          </figure>
+        </main>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="reportModal" aria-hidden="true">
+      <section class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Evaluation Report</p>
+            <h2 id="reportTitle">최종 공정 성과 리포트</h2>
+          </div>
+          <button class="icon-btn" id="closeReportBtn" type="button" aria-label="리포트 닫기">×</button>
+        </div>
+        <div class="report-grid" id="reportGrid"></div>
+        <div class="report-section">
+          <h3>운전 해석</h3>
+          <p id="reportSummary"></p>
+        </div>
+        <div class="report-section">
+          <h3>원인-결과 해석</h3>
+          <ul id="reportCauseList" class="feedback-list"></ul>
+        </div>
+        <div class="report-section">
+          <h3>개념별 피드백</h3>
+          <div id="conceptFeedback" class="concept-feedback"></div>
+        </div>
+        <div class="report-section">
+          <h3>조작 기록</h3>
+          <div id="operationRecord" class="operation-record"></div>
+        </div>
+        <div class="report-section">
+          <h3>이벤트 해결 평가</h3>
+          <div id="eventEvaluation" class="event-evaluation"></div>
+        </div>
+        <div class="report-section">
+          <h3>포트폴리오 기록 문장</h3>
+          <p id="studentRecordText" class="student-text"></p>
+          <button class="btn" id="copyRecordBtn" type="button">문장 복사</button>
+        </div>
+        <div class="report-section">
+          <h3>주요 이벤트</h3>
+          <ul id="reportEvents"></ul>
+        </div>
+      </section>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

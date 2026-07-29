@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" role="img" aria-labelledby="title desc">
+  <title id="title">아스피린 대량생산 전체 공정 흐름도</title>
+  <desc id="desc">원료 준비부터 반응, 결정화, 여과, 건조, 품질검사, 분쇄, 혼합, 타정, 포장까지 포함한 아스피린 생산 공정 흐름도</desc>
+  <defs>
+    <style>
+      .bg { fill: #f4f7f8; }
+      .panel { fill: #ffffff; stroke: #d7e1e5; stroke-width: 2; }
+      .step { fill: #f9fbfc; stroke: #0d8f8a; stroke-width: 3; }
+      .core { fill: #eefafa; stroke: #086b70; stroke-width: 4; }
+      .qc { fill: #f5f0ff; stroke: #6b46c1; stroke-width: 3; }
+      .waste { fill: #fff3df; stroke: #d9821f; stroke-width: 3; }
+      .utility { fill: #fff8f7; stroke: #c9342f; stroke-width: 3; }
+      .product { fill: #e7f7ef; stroke: #1f9d67; stroke-width: 4; }
+      .text { font-family: "Segoe UI", Arial, sans-serif; fill: #172126; }
+      .title { font-size: 38px; font-weight: 800; }
+      .subtitle { font-size: 20px; fill: #60727a; }
+      .step-title { font-size: 23px; font-weight: 800; }
+      .small { font-size: 16px; fill: #60727a; }
+      .formula { font-size: 15px; fill: #086b70; font-weight: 700; }
+      .label {
+        font-size: 14px;
+        font-weight: 800;
+        fill: #086b70;
+        stroke: #ffffff;
+        stroke-width: 7px;
+        stroke-linejoin: round;
+        paint-order: stroke fill;
+      }
+      .arrow { stroke: #086b70; stroke-width: 1.8; fill: none; marker-end: url(#arrowHead); }
+      .side-arrow { stroke: #d9821f; stroke-width: 1.6; fill: none; marker-end: url(#arrowHeadWarn); stroke-dasharray: 7 7; }
+      .utility-arrow { stroke: #c9342f; stroke-width: 1.6; fill: none; marker-end: url(#arrowHeadDanger); stroke-dasharray: 7 7; }
+    </style>
+    <marker id="arrowHead" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#086b70" />
+    </marker>
+    <marker id="arrowHeadWarn" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#d9821f" />
+    </marker>
+    <marker id="arrowHeadDanger" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#c9342f" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1800" height="1180" />
+  <rect class="panel" x="40" y="36" width="1720" height="1108" rx="18" />
+  <text class="text title" x="82" y="96">아스피린 대량생산 전체 공정 흐름도</text>
+  <text class="text subtitle" x="82" y="130">아스피린 원료의약품 제조 핵심 4단계에 전처리, 정제, 품질검사, 제형화, 포장 단계를 함께 표시한 교육용 공정도</text>
+
+  <!-- Row 1: raw material preparation -->
+  <rect class="step" x="82" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="112" y="226">1. 원료 입고</text>
+  <text class="text small" x="112" y="256">살리실산, 아세트산무수물</text>
+  <text class="text small" x="112" y="282">순도·수분 확인</text>
+
+  <rect class="step" x="382" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="408" y="226">2. 원료 용해</text>
+  <text class="text small" x="408" y="256">용매 또는 반응액 준비</text>
+  <text class="text small" x="408" y="282">균일한 투입 조건 확보</text>
+
+  <rect class="step" x="682" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="706" y="226">3. 정량 공급</text>
+  <text class="text small" x="706" y="256">유량계·펌프 제어</text>
+  <text class="text formula" x="706" y="282">n = m / M</text>
+
+  <rect class="utility" x="982" y="184" width="210" height="122" rx="14" />
+  <text class="text step-title" x="1008" y="226">촉매 투입</text>
+  <text class="text small" x="1008" y="256">산 촉매 조건</text>
+  <text class="text small" x="1008" y="282">반응속도 증가</text>
+
+  <rect class="core" x="1282" y="184" width="270" height="122" rx="14" />
+  <text class="text step-title" x="1320" y="226">4. 반응기</text>
+  <text class="text small" x="1320" y="256">아세틸화·발열 반응</text>
+  <text class="text formula" x="1320" y="282">k = A·e^(-Ea/RT)</text>
+
+  <path class="arrow" d="M292 245 H374" />
+  <path class="arrow" d="M592 245 H674" />
+  <path class="arrow" d="M892 245 H974" />
+  <path class="arrow" d="M1192 245 H1274" />
+
+  <text class="text label" x="314" y="205">원료</text>
+  <text class="text label" x="612" y="205">용액</text>
+  <text class="text label" x="910" y="205">정량 유입</text>
+  <text class="text label" x="1212" y="205">촉매 조건</text>
+
+  <!-- Down connector -->
+  <path class="arrow" d="M1417 306 V380" />
+  <text class="text label" x="1444" y="352">반응액</text>
+
+  <!-- Row 2: reaction workup and separation -->
+  <rect class="utility" x="1282" y="390" width="270" height="122" rx="14" />
+  <text class="text step-title" x="1314" y="432">5. 반응 종료 처리</text>
+  <text class="text small" x="1314" y="462">Quench·잔류 무수물 처리</text>
+  <text class="text small" x="1314" y="488">과반응·부반응 억제</text>
+
+  <rect class="core" x="982" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1016" y="432">6. 결정화기</text>
+  <text class="text small" x="1016" y="462">냉각·과포화 형성</text>
+  <text class="text formula" x="1016" y="488">S = C / Csat(T)</text>
+
+  <rect class="core" x="682" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="724" y="432">7. 여과기</text>
+  <text class="text small" x="724" y="462">결정과 모액 분리</text>
+  <text class="text formula" x="724" y="488">J = ΔP / μ(Rm+Rc)</text>
+
+  <rect class="step" x="382" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="430" y="432">8. 세척</text>
+  <text class="text small" x="430" y="462">결정 표면 불순물 제거</text>
+  <text class="text small" x="430" y="488">모액·아세트산 감소</text>
+
+  <rect class="step" x="82" y="390" width="230" height="122" rx="14" />
+  <text class="text step-title" x="118" y="432">9. 재결정화</text>
+  <text class="text small" x="118" y="462">순도 향상</text>
+  <text class="text small" x="118" y="488">입도 분포 조정</text>
+
+  <path class="arrow" d="M1282 451 H1220" />
+  <path class="arrow" d="M982 451 H920" />
+  <path class="arrow" d="M682 451 H620" />
+  <path class="arrow" d="M382 451 H320" />
+
+  <text class="text label" x="1228" y="482">종료액</text>
+  <text class="text label" x="924" y="482">슬러리</text>
+  <text class="text label" x="626" y="482">습윤 결정</text>
+  <text class="text label" x="326" y="482">세척 결정</text>
+
+  <rect class="waste" x="692" y="560" width="210" height="94" rx="14" />
+  <text class="text step-title" x="728" y="600">모액/폐액</text>
+  <text class="text small" x="728" y="628">아세트산·잔류 용액</text>
+  <path class="side-arrow" d="M797 512 V552" />
+
+  <!-- Down connector -->
+  <path class="arrow" d="M197 512 V590" />
+  <text class="text label" x="214" y="562">정제 결정</text>
+
+  <!-- Row 3: drying and QA -->
+  <rect class="core" x="82" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="132" y="732">10. 건조기</text>
+  <text class="text small" x="132" y="762">잔류 수분 제거</text>
+  <text class="text formula" x="132" y="788">dM/dt = -kd(M-Meq)</text>
+
+  <rect class="qc" x="382" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="426" y="732">11. 품질검사</text>
+  <text class="text small" x="426" y="762">순도·수분·입도</text>
+  <text class="text small" x="426" y="788">순도·수분·불순물 기준</text>
+
+  <rect class="step" x="682" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="726" y="732">12. 분쇄</text>
+  <text class="text small" x="726" y="762">입자 크기 균일화</text>
+  <text class="text small" x="726" y="788">용출성·혼합성 조정</text>
+
+  <rect class="step" x="982" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1026" y="732">13. 혼합</text>
+  <text class="text small" x="1026" y="762">부형제·결합제 혼합</text>
+  <text class="text small" x="1026" y="788">정제 제조 준비</text>
+
+  <rect class="step" x="1282" y="690" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1326" y="732">14. 타정</text>
+  <text class="text small" x="1326" y="762">압축 성형</text>
+  <text class="text small" x="1326" y="788">정제 강도·붕해성 관리</text>
+
+  <path class="arrow" d="M312 751 H374" />
+  <path class="arrow" d="M612 751 H674" />
+  <path class="arrow" d="M912 751 H974" />
+  <path class="arrow" d="M1212 751 H1274" />
+
+  <text class="text label" x="324" y="705">건조 결정</text>
+  <text class="text label" x="624" y="705">합격품</text>
+  <text class="text label" x="926" y="705">분말</text>
+  <text class="text label" x="1222" y="705">혼합물</text>
+
+  <!-- Row 4: final packaging -->
+  <path class="arrow" d="M1397 812 V890" />
+  <text class="text label" x="1430" y="856">정제</text>
+
+  <rect class="step" x="1282" y="900" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1322" y="942">15. 코팅/검사</text>
+  <text class="text small" x="1322" y="972">외관·중량·붕해 확인</text>
+  <text class="text small" x="1322" y="998">필요 시 코팅</text>
+
+  <rect class="product" x="982" y="900" width="230" height="122" rx="14" />
+  <text class="text step-title" x="1036" y="942">16. 포장</text>
+  <text class="text small" x="1036" y="972">PTP·병 포장</text>
+  <text class="text small" x="1036" y="998">라벨·출하</text>
+
+  <rect class="product" x="682" y="900" width="230" height="122" rx="14" />
+  <text class="text step-title" x="716" y="942">최종 의약품</text>
+  <text class="text small" x="716" y="972">아스피린 정제</text>
+  <text class="text formula" x="716" y="998">수율 = 실제/이론 × 100</text>
+
+  <path class="arrow" d="M1282 961 H1220" />
+  <path class="arrow" d="M982 961 H920" />
+  <text class="text label" x="1228" y="990">검사 완료</text>
+  <text class="text label" x="930" y="990">포장품</text>
+
+  <!-- Utilities and controls -->
+  <rect class="utility" x="82" y="900" width="500" height="122" rx="14" />
+  <text class="text step-title" x="118" y="942">주요 제어 변수와 병목 위험</text>
+  <text class="text small" x="118" y="972">원료 유입 속도, 냉각수 유량, 결정화 냉각 속도, 여과 압력</text>
+  <text class="text small" x="118" y="1000">위험: 열폭주, 결정화 지연, 필터 막힘, 건조 과열, 품질 부적합</text>
+
+  <rect class="panel" x="82" y="1062" width="1470" height="54" rx="12" />
+  <text class="text small" x="110" y="1096">참고: 시뮬레이터는 원료 용해~건조까지의 아스피린 원료의약품 제조 공정을 중심으로 계산하고, 실제 생산에서 붙을 수 있는 제형화·포장 단계까지 함께 보여줍니다.</text>
+</svg>
