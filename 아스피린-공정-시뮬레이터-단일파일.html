@@ -6,19 +6,22 @@
     <title>아스피린 공정 시뮬레이터</title>
     <style>
 :root {
-  --bg: #f4f7f8;
+  --bg: #f3f5f8;
   --surface: #ffffff;
-  --surface-strong: #eef4f5;
-  --ink: #172126;
-  --muted: #60727a;
-  --line: #d7e1e5;
-  --accent: #0d8f8a;
-  --accent-dark: #086b70;
-  --stable: #1f9d67;
-  --warn: #d9821f;
-  --danger: #c9342f;
-  --neutral: #52616b;
-  --shadow: 0 18px 50px rgba(23, 33, 38, 0.09);
+  --surface-strong: #f7f9fc;
+  --ink: #111827;
+  --text: #111827;
+  --muted: #4b5563;
+  --line: #d4dce6;
+  --accent: #0d7490;
+  --accent-dark: #0a586e;
+  --accent-soft: #ecfeff;
+  --stable: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --neutral: #475569;
+  --shadow: none;
+  --modal-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
 }
 
 /* Base */
@@ -32,46 +35,168 @@ body {
   min-width: 320px;
   background: var(--bg);
   color: var(--ink);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Pretendard Variable", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, -apple-system, sans-serif;
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
-.app-shell {
-  width: min(1540px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 22px 0 34px;
+.timebox strong,
+.metric strong,
+.unit-data dd,
+.slider-group label strong,
+.model-table td,
+.vc-node small,
+.vc-node strong,
+.report-card strong,
+.record-card strong {
+  font-variant-numeric: tabular-nums;
 }
 
-.topbar,
-.workspace,
+.app-shell {
+  width: min(1680px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 12px 0 28px;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.studio-rail {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.rail-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rail-version {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.studio-main {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.rail-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+}
+
+.rail-time-row {
+  display: grid;
+  grid-template-columns: 1fr 68px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.rail-speed-box {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.rail-speed-box select {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rail-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rail-btn-grid .btn,
+.rail-csv-btn {
+  min-height: 34px;
+  padding: 0 8px;
+  font-size: 0.8rem;
+}
+
+.rail-csv-btn {
+  width: 100%;
+}
+
+.rail-field {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.rail-field select,
+.rail-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.rail-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
 .process-area,
 .control-console,
 .report-modal {
   border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: var(--shadow);
 }
 
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  border-radius: 8px;
-  padding: 18px 20px;
-}
-
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--accent-dark);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  text-transform: uppercase;
+.report-modal {
+  box-shadow: var(--modal-shadow);
 }
 
 h1,
@@ -83,48 +208,46 @@ p {
 
 h1 {
   margin-bottom: 0;
-  font-size: clamp(1.3rem, 2.4vw, 2rem);
-  line-height: 1.22;
+  font-size: 1.02rem;
+  line-height: 1.28;
+  font-weight: 900;
+  letter-spacing: -0.015em;
 }
 
 h2 {
   margin-bottom: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 900;
 }
 
 h3 {
   margin-bottom: 8px;
-  font-size: 1.03rem;
+  font-size: 0.96rem;
+  font-weight: 900;
 }
 
 /* Shared Controls */
 
-.system-panel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
 .timebox {
-  min-width: 94px;
-  padding: 9px 12px;
+  min-width: 0;
+  padding: 6px 9px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-strong);
+  border-radius: 6px;
+  background: var(--surface);
 }
 
 .timebox span {
   display: block;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.7rem;
+  font-weight: 800;
 }
 
 .timebox strong {
   display: block;
-  margin-top: 2px;
-  font-size: 1.03rem;
+  margin-top: 1px;
+  font-size: 0.98rem;
+  font-weight: 900;
 }
 
 .btn,
@@ -135,10 +258,10 @@ h3 {
 }
 
 .btn {
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
   font-weight: 800;
@@ -151,7 +274,7 @@ h3 {
 }
 
 .btn.ghost {
-  background: #f7fafb;
+  background: var(--surface-strong);
 }
 
 .btn.danger {
@@ -169,40 +292,60 @@ h3 {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-columns: minmax(0, 1fr) 304px;
   align-items: start;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 16px;
-  border-radius: 8px;
-  background: #f8fbfc;
+  gap: 10px;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .app-tabs {
-  display: inline-flex;
-  gap: 6px;
-  margin-top: 14px;
-  padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  display: grid;
+  gap: 4px;
 }
 
 .tab-btn {
-  min-width: 118px;
-  min-height: 38px;
-  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: left;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.tab-btn:hover {
+  background: var(--surface-strong);
+  color: var(--ink);
+}
+
+.tab-btn .tab-no {
+  font-size: 0.72rem;
   font-weight: 900;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .tab-btn.active {
-  background: var(--accent);
-  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 900;
+}
+
+.tab-btn.active .tab-no {
+  color: var(--accent-dark);
 }
 
 .tab-panel {
@@ -222,60 +365,18 @@ h3 {
 }
 
 .process-area {
+  grid-column: 1;
   align-self: start;
   height: max-content;
 }
 
-.setup-panel {
-  grid-column: 1 / -1;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #f9fbfc;
-}
-
-.setup-panel p {
-  margin-bottom: 0;
-  color: var(--muted);
-  font-size: 0.86rem;
-  line-height: 1.5;
-}
-
-.setup-controls {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr 0.75fr;
-  gap: 8px;
-}
-
-.setup-controls label {
-  display: grid;
-  gap: 3px;
-  color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 800;
-}
-
-.setup-controls span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #ffffff;
-  color: var(--ink);
-  font-weight: 900;
-}
-
-.setup-controls input,
-.setup-controls select {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ink);
-  font-weight: 900;
+.control-console {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
 }
 
 /* Status Pills */
@@ -882,16 +983,15 @@ h3 {
 /* Learning And Flow Tabs */
 
 .learning-layout {
-  margin-top: 16px;
-  padding: 18px;
+  margin-top: 0;
+  padding: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #f8fbfc;
-  box-shadow: var(--shadow);
+  background: var(--surface-strong);
 }
 
 .learning-hero {
-  padding: 18px;
+  padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -1226,25 +1326,34 @@ h3 {
 /* Responsive */
 
 @media (max-width: 1180px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-rail {
+    position: static;
+    max-height: none;
+  }
+
+  .app-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .workspace {
     grid-template-columns: 1fr;
   }
 
+  .process-area,
   .control-console {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    max-height: none;
     align-self: stretch;
   }
 }
 
 @media (max-width: 980px) {
-  .topbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .system-panel {
-    justify-content: flex-start;
-  }
-
   .pipeline {
     grid-template-columns: 1fr;
   }
@@ -1252,16 +1361,6 @@ h3 {
   .control-console,
   .operations-grid {
     grid-template-columns: 1fr;
-  }
-
-  .control-console > .slider-group {
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
-  }
-
-  .control-console > .slider-group:nth-of-type(2) {
-    border-top: 0;
-    padding-top: 0;
   }
 
   .unit-card,
@@ -1289,8 +1388,6 @@ h3 {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .setup-panel,
-  .setup-controls,
   .learning-grid,
   .inquiry-flow,
   .inquiry-grid {
@@ -1309,37 +1406,27 @@ h3 {
 
 @media (max-width: 620px) {
   .app-shell {
-    width: min(100% - 20px, 1540px);
-    padding-top: 10px;
+    width: min(100% - 16px, 1680px);
+    padding-top: 8px;
   }
 
-  .topbar,
-  .workspace,
+  .studio-rail,
   .process-area,
   .control-console {
-    padding: 12px;
+    padding: 10px;
   }
 
   .workspace {
-    gap: 12px;
-  }
-
-  .system-panel .btn {
-    flex: 1 1 calc(50% - 8px);
+    gap: 10px;
   }
 
   .app-tabs {
-    display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
   }
 
   .tab-btn {
     min-width: 0;
-  }
-
-  .timebox {
-    flex: 1 1 100%;
   }
 
   .section-head {
@@ -1372,7 +1459,7 @@ h3 {
 /* === v2.0 End-to-End Chemical Engineering Extensions === */
 
 .valuechain-panel {
-  grid-column: 1 / -1;
+  grid-column: 1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1444,10 +1531,20 @@ h3 {
 }
 
 .metrics-grid-6 {
-  grid-column: 1 / -1;
+  grid-column: 1;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
+}
+
+.metrics-grid-6 .metric {
+  min-height: 68px;
+  padding: 9px 11px;
+}
+
+.metrics-grid-6 .metric strong {
+  margin-top: 5px;
+  font-size: 1.06rem;
 }
 
 .downstream-panel {
@@ -1532,10 +1629,14 @@ h3 {
 /* Interactive PFD */
 .pfd-interactive-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.9fr);
-  gap: 14px;
-  margin-top: 14px;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  gap: 12px;
+  margin-top: 12px;
   align-items: start;
+}
+
+.pfd-inspector {
+  padding: 11px;
 }
 
 .pfd-node-group {
@@ -1559,16 +1660,17 @@ h3 {
 .pfd-inspector h3 {
   margin: 0 0 8px;
   color: var(--accent-dark);
+  font-size: 0.92rem;
 }
 
 .pfd-meta-list {
   display: grid;
-  gap: 8px;
-  margin: 12px 0;
+  gap: 7px;
+  margin: 10px 0;
 }
 
 .pfd-meta-item {
-  padding: 9px 10px;
+  padding: 7px 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: #f9fbfc;
@@ -1576,17 +1678,18 @@ h3 {
 
 .pfd-meta-item strong {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--accent-dark);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .pfd-meta-item p,
 .pfd-meta-item div {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.81rem;
   color: var(--ink);
-  line-height: 1.5;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 /* QC & Science Tabs */
@@ -1618,6 +1721,26 @@ h3 {
 .qc-top-grid .qc-card {
   margin-top: 0;
 }
+
+.qc-top-grid .model-table {
+  min-width: 0;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.78rem;
+}
+
+.qc-top-grid .model-table th,
+.qc-top-grid .model-table td {
+  padding: 7px 6px;
+  line-height: 1.38;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.qc-top-grid .model-table th:nth-child(1) { width: 31%; }
+.qc-top-grid .model-table th:nth-child(2) { width: 26%; }
+.qc-top-grid .model-table th:nth-child(3) { width: 26%; }
+.qc-top-grid .model-table th:nth-child(4) { width: 17%; }
 
 .btn-group {
   display: flex;
@@ -2168,80 +2291,128 @@ h3 {
   }
 }
 
+/* === v2.5.0 Studio-Rail Console Tabs === */
+
+.console-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-strong);
+}
+
+.console-tab-btn {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.console-tab-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.console-pane {
+  display: none;
+}
+
+.console-pane.active {
+  display: block;
+}
+
+.console-pane > .slider-group:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
 </style>
   </head>
   <body>
     <div class="app-shell">
-      <header class="topbar">
-        <div>
-          <h1>아스피린 공정 시뮬레이터</h1>
-        </div>
-        <div class="system-panel" aria-label="시뮬레이션 시스템 제어">
-          <div class="timebox">
-            <span>공정 시간</span>
-            <strong id="elapsedTime">00 h</strong>
+      <aside class="studio-rail" aria-label="주 탐색 및 운전 제어">
+        <div class="rail-brand">
+          <div>
+            <h1>아스피린 공정 시뮬레이터</h1>
           </div>
-          <button class="btn primary" id="startBtn" type="button">시작</button>
-          <button class="btn" id="pauseBtn" type="button">일시정지</button>
-          <button class="btn" id="stopBtn" type="button">종료</button>
-          <button class="btn ghost" id="resetBtn" type="button">초기화</button>
-          <button class="btn ghost" id="quickDownloadCsvBtn" type="button">로그 CSV</button>
+          <span class="rail-version">v2.5</span>
         </div>
-      </header>
 
-      <nav class="app-tabs" aria-label="앱 화면 선택">
-        <button class="tab-btn active" type="button" data-tab="simulator">시뮬레이터</button>
-        <button class="tab-btn" type="button" data-tab="flow">전체 흐름도</button>
-        <button class="tab-btn" type="button" data-tab="qc">QC 분석실</button>
-        <button class="tab-btn" type="button" data-tab="science">분자·화공물성</button>
-        <button class="tab-btn" type="button" data-tab="learning">학습</button>
-        <button class="tab-btn" type="button" data-tab="inquiry">탐구</button>
-      </nav>
+        <nav class="app-tabs" aria-label="앱 화면 선택">
+          <button class="tab-btn active" type="button" data-tab="simulator"><span class="tab-no">01</span><span>시뮬레이터</span></button>
+          <button class="tab-btn" type="button" data-tab="flow"><span class="tab-no">02</span><span>전체 흐름도</span></button>
+          <button class="tab-btn" type="button" data-tab="qc"><span class="tab-no">03</span><span>QC 분석실</span></button>
+          <button class="tab-btn" type="button" data-tab="science"><span class="tab-no">04</span><span>분자·화공물성</span></button>
+          <button class="tab-btn" type="button" data-tab="learning"><span class="tab-no">05</span><span>학습</span></button>
+          <button class="tab-btn" type="button" data-tab="inquiry"><span class="tab-no">06</span><span>탐구</span></button>
+        </nav>
 
-      <!-- 1. 시뮬레이터 탭 -->
-      <section class="tab-panel active" id="simulatorTab">
-        <main class="workspace">
-          <section class="setup-panel" aria-label="설비 및 시나리오 설정">
-            <div class="setup-controls">
-              <label>
-                시나리오 프리셋
-                <span>
-                  <select id="presetSelect">
-                    <option value="">사용자 설정</option>
-                    <option value="optimal">표준 최적 운전 (PID)</option>
-                    <option value="runaway">스케일업 열폭주</option>
-                    <option value="mszw">급냉 MSZW 이탈</option>
-                    <option value="hydrolysis">습열 가수분해 OOS</option>
-                    <option value="overdose">비경제 과잉투입</option>
-                  </select>
-                </span>
-              </label>
-              <label>
-                목표 API 생산량
-                <span><input id="targetAmount" type="number" min="10" max="50000" step="10" value="1000" /> kg</span>
-              </label>
-              <label>
-                반응기 부피
-                <span><input id="reactorVolume" type="number" min="100" max="100000" step="100" value="5000" /> L</span>
-              </label>
-              <label>
-                운전 배속
-                <span>
-                  <select id="simSpeed">
-                    <option value="1">1x</option>
-                    <option value="2">2x</option>
-                    <option value="4">4x</option>
-                  </select>
-                </span>
-              </label>
+        <section class="rail-card" aria-label="시뮬레이션 시스템 제어">
+          <div class="rail-time-row">
+            <div class="timebox">
+              <span>공정 시간</span>
+              <strong id="elapsedTime">00 h</strong>
             </div>
-          </section>
+            <label class="rail-speed-box">
+              <span>배속</span>
+              <select id="simSpeed">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="4">4x</option>
+              </select>
+            </label>
+          </div>
+          <div class="rail-btn-grid">
+            <button class="btn primary small" id="startBtn" type="button">시작</button>
+            <button class="btn small" id="pauseBtn" type="button">일시정지</button>
+            <button class="btn small" id="stopBtn" type="button">종료</button>
+            <button class="btn ghost small" id="resetBtn" type="button">초기화</button>
+          </div>
+          <button class="btn ghost small rail-csv-btn" id="quickDownloadCsvBtn" type="button">로그 CSV</button>
+        </section>
 
-          <!-- End-to-End 8단계 밸류체인 상태 바 -->
-          <section class="valuechain-panel" aria-label="원료에서 완제의약품까지 실시간 밸류체인">
-            <div class="valuechain-bar" id="valueChainBar"></div>
-            <span id="releaseBadge" class="status-pill neutral">출하 판정 대기</span>
-          </section>
+        <section class="rail-card" aria-label="설비 및 시나리오 설정">
+          <label class="rail-field">
+            <span>시나리오 프리셋</span>
+            <select id="presetSelect">
+              <option value="">사용자 설정</option>
+              <option value="optimal">표준 최적 운전 (PID)</option>
+              <option value="runaway">스케일업 열폭주</option>
+              <option value="mszw">급냉 MSZW 이탈</option>
+              <option value="hydrolysis">습열 가수분해 OOS</option>
+              <option value="overdose">비경제 과잉투입</option>
+            </select>
+          </label>
+          <div class="rail-field-grid">
+            <label class="rail-field">
+              <span>목표량 (kg)</span>
+              <input id="targetAmount" type="number" min="10" max="50000" step="10" value="1000" />
+            </label>
+            <label class="rail-field">
+              <span>부피 (L)</span>
+              <input id="reactorVolume" type="number" min="100" max="100000" step="100" value="5000" />
+            </label>
+          </div>
+        </section>
+      </aside>
+
+      <div class="studio-main">
+        <!-- 1. 시뮬레이터 탭 -->
+        <section class="tab-panel active" id="simulatorTab">
+          <main class="workspace">
+            <!-- End-to-End 8단계 밸류체인 상태 바 -->
+            <section class="valuechain-panel" aria-label="원료에서 완제의약품까지 실시간 밸류체인">
+              <div class="valuechain-bar" id="valueChainBar"></div>
+              <span id="releaseBadge" class="status-pill neutral">출하 판정 대기</span>
+            </section>
 
           <div class="metrics-grid metrics-grid-6" aria-label="누적 공정 및 출하 성과">
             <div class="metric"><span>누적 API 생산량</span><strong id="totalProduct">0 g</strong></div>
@@ -2463,92 +2634,99 @@ h3 {
           </section>
 
           <aside class="control-console" aria-labelledby="controlTitle">
-            <div class="section-head">
+            <div class="section-head compact">
               <div>
                 <h2 id="controlTitle">공정 제어 콘솔</h2>
               </div>
             </div>
 
-            <div class="pid-box" aria-label="반응기 온도 PID 자동 제어">
-              <div class="pid-head">
-                <label class="pid-toggle"><input id="pidEnabled" type="checkbox" /> <strong>반응기 온도 PID 자동 제어</strong></label>
-                <label class="pid-sp">목표 <input id="pidSetpoint" type="number" min="60" max="90" step="1" value="75" /> ℃</label>
-              </div>
-              <p class="muted-note" id="pidReadout">수동 모드: 냉각수 유량 슬라이더를 직접 조작합니다.</p>
-              <details class="pid-tuning">
-                <summary>PID 게인 튜닝 (Kp / Ki / Kd)</summary>
-                <div class="pid-gains">
-                  <label>Kp <input id="pidKp" type="number" min="0.5" max="15" step="0.5" value="4.0" /></label>
-                  <label>Ki <input id="pidKi" type="number" min="0" max="5" step="0.1" value="0.8" /></label>
-                  <label>Kd <input id="pidKd" type="number" min="0" max="5" step="0.2" value="1.0" /></label>
+            <div class="console-tabs" id="consoleTabBar" role="tablist" aria-label="제어 구역 전환">
+              <button class="console-tab-btn active" type="button" role="tab" aria-selected="true" data-console-pane="upstream">반응·분리 제어</button>
+              <button class="console-tab-btn" type="button" role="tab" aria-selected="false" data-console-pane="downstream">제형·포장 제어</button>
+            </div>
+
+            <div class="console-pane active" data-console-pane="upstream">
+              <div class="pid-box" aria-label="반응기 온도 PID 자동 제어">
+                <div class="pid-head">
+                  <label class="pid-toggle"><input id="pidEnabled" type="checkbox" /> <strong>반응기 온도 PID 자동 제어</strong></label>
+                  <label class="pid-sp">목표 <input id="pidSetpoint" type="number" min="60" max="90" step="1" value="75" /> ℃</label>
                 </div>
-              </details>
+                <p class="muted-note" id="pidReadout">수동 모드: 냉각수 유량 슬라이더를 직접 조작합니다.</p>
+                <details class="pid-tuning">
+                  <summary>PID 게인 튜닝 (Kp / Ki / Kd)</summary>
+                  <div class="pid-gains">
+                    <label>Kp <input id="pidKp" type="number" min="0.5" max="15" step="0.5" value="4.0" /></label>
+                    <label>Ki <input id="pidKi" type="number" min="0" max="5" step="0.1" value="0.8" /></label>
+                    <label>Kd <input id="pidKd" type="number" min="0" max="5" step="0.2" value="1.0" /></label>
+                  </div>
+                </details>
+              </div>
+
+              <div class="slider-group">
+                <label for="feedRate"><span>원료 유입 속도</span><strong id="feedRateValue">55 kg/h</strong></label>
+                <input id="feedRate" type="range" min="0" max="100" step="1" value="55" />
+                <p>처리량과 반응기 체류시간(τ = V/F)을 동시에 바꿉니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="coolingFlow"><span>반응기 냉각수 유량</span><strong id="coolingFlowValue">62 %</strong></label>
+                <input id="coolingFlow" type="range" min="0" max="100" step="1" value="62" />
+                <p>발열 반응에서 제거되는 열량을 조절합니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="catalystLoading"><span>촉매 투입량</span><strong id="catalystLoadingValue">45 %</strong></label>
+                <input id="catalystLoading" type="range" min="0" max="100" step="1" value="45" />
+                <p>반응속도를 높이지만 78% 초과 시 부반응 이량체가 증가합니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="reactantRatio"><span>아세트산무수물 투입비</span><strong id="reactantRatioValue">1.08 eq</strong></label>
+                <input id="reactantRatio" type="range" min="80" max="140" step="1" value="108" />
+                <p>살리실산 1 mol 대비 아세트산무수물 당량을 조절합니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="coolingRate"><span>결정화기 냉각 속도</span><strong id="coolingRateValue">58 %</strong></label>
+                <input id="coolingRate" type="range" min="0" max="100" step="1" value="58" />
+                <p>너무 빠르면(&gt;82%) MSZW 이탈로 미세결정이 폭주해 여과·타정이 악화됩니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="filterPressureControl"><span>여과 압력</span><strong id="filterPressureValue">54 %</strong></label>
+                <input id="filterPressureControl" type="range" min="0" max="100" step="1" value="54" />
+                <p>여과 플럭스를 높이지만 과압은 케이크 압축·습윤 수분 편차를 키웁니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="dryerAirTemp"><span>건조기 열풍 온도</span><strong id="dryerAirTempValue">68 ℃</strong></label>
+                <input id="dryerAirTemp" type="range" min="40" max="100" step="1" value="68" />
+                <p>USP 수분(≤0.5%) 달성이 목표지만, 수분 잔존 고온(&gt;80℃)은 가수분해(유리 SA↑)를 유발합니다.</p>
+              </div>
             </div>
 
-            <div class="slider-group">
-              <label for="feedRate"><span>원료 유입 속도</span><strong id="feedRateValue">55 kg/h</strong></label>
-              <input id="feedRate" type="range" min="0" max="100" step="1" value="55" />
-              <p>처리량과 반응기 체류시간(τ = V/F)을 동시에 바꿉니다.</p>
-            </div>
+            <div class="console-pane" data-console-pane="downstream">
+              <div class="slider-group">
+                <label for="tabletForce"><span>타정 압축력</span><strong id="tabletForceValue">14 kN</strong></label>
+                <input id="tabletForce" type="range" min="6" max="24" step="1" value="14" />
+                <p>정제 경도(kp)와 붕해시간(분)을 결정합니다. 과압(&gt;20 kN)은 캡핑·붕해 지연을 유발합니다.</p>
+              </div>
 
-            <div class="slider-group">
-              <label for="coolingFlow"><span>반응기 냉각수 유량</span><strong id="coolingFlowValue">62 %</strong></label>
-              <input id="coolingFlow" type="range" min="0" max="100" step="1" value="62" />
-              <p>발열 반응에서 제거되는 열량을 조절합니다.</p>
-            </div>
+              <div class="slider-group">
+                <label for="packagingType"><span>방습 포장 재질</span><strong id="packagingTypeValue">Alu-Alu PTP</strong></label>
+                <select id="packagingType" class="console-select">
+                  <option value="alu_alu">Alu-Alu 방습 블리스터 (최고 차단)</option>
+                  <option value="pvdc">PVDC 코팅 블리스터 (중간 차단)</option>
+                  <option value="pvc">일반 PVC 블리스터 (수분 투과 높음)</option>
+                </select>
+                <p>포장재의 수분 투과율(WVTR)이 유통 중 가수분해 속도를 결정합니다.</p>
+              </div>
 
-            <div class="slider-group">
-              <label for="catalystLoading"><span>촉매 투입량</span><strong id="catalystLoadingValue">45 %</strong></label>
-              <input id="catalystLoading" type="range" min="0" max="100" step="1" value="45" />
-              <p>반응속도를 높이지만 78% 초과 시 부반응 이량체가 증가합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="reactantRatio"><span>아세트산무수물 투입비</span><strong id="reactantRatioValue">1.08 eq</strong></label>
-              <input id="reactantRatio" type="range" min="80" max="140" step="1" value="108" />
-              <p>살리실산 1 mol 대비 아세트산무수물 당량을 조절합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="coolingRate"><span>결정화기 냉각 속도</span><strong id="coolingRateValue">58 %</strong></label>
-              <input id="coolingRate" type="range" min="0" max="100" step="1" value="58" />
-              <p>너무 빠르면(&gt;82%) MSZW 이탈로 미세결정이 폭주해 여과·타정이 악화됩니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="filterPressureControl"><span>여과 압력</span><strong id="filterPressureValue">54 %</strong></label>
-              <input id="filterPressureControl" type="range" min="0" max="100" step="1" value="54" />
-              <p>여과 플럭스를 높이지만 과압은 케이크 압축·습윤 수분 편차를 키웁니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="dryerAirTemp"><span>건조기 열풍 온도</span><strong id="dryerAirTempValue">68 ℃</strong></label>
-              <input id="dryerAirTemp" type="range" min="40" max="100" step="1" value="68" />
-              <p>USP 수분(≤0.5%) 달성이 목표지만, 수분 잔존 고온(&gt;80℃)은 가수분해(유리 SA↑)를 유발합니다.</p>
-            </div>
-
-            <div class="console-divider">후단 제형 · 포장 · 유통 조건</div>
-
-            <div class="slider-group">
-              <label for="tabletForce"><span>타정 압축력</span><strong id="tabletForceValue">14 kN</strong></label>
-              <input id="tabletForce" type="range" min="6" max="24" step="1" value="14" />
-              <p>정제 경도(kp)와 붕해시간(분)을 결정합니다. 과압(&gt;20 kN)은 캡핑·붕해 지연을 유발합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="packagingType"><span>방습 포장 재질</span><strong id="packagingTypeValue">Alu-Alu PTP</strong></label>
-              <select id="packagingType" class="console-select">
-                <option value="alu_alu">Alu-Alu 방습 블리스터 (최고 차단)</option>
-                <option value="pvdc">PVDC 코팅 블리스터 (중간 차단)</option>
-                <option value="pvc">일반 PVC 블리스터 (수분 투과 높음)</option>
-              </select>
-              <p>포장재의 수분 투과율(WVTR)이 유통 중 가수분해 속도를 결정합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="storageTemp"><span>유통 보관 온도</span><strong id="storageTempValue">25 ℃</strong></label>
-              <input id="storageTemp" type="range" min="15" max="45" step="1" value="25" />
-              <p>Arrhenius 가속 안정성 시험(25℃ 기준 vs 40℃ 가속)에 따른 예상 유통기한을 산출합니다.</p>
+              <div class="slider-group">
+                <label for="storageTemp"><span>유통 보관 온도</span><strong id="storageTempValue">25 ℃</strong></label>
+                <input id="storageTemp" type="range" min="15" max="45" step="1" value="25" />
+                <p>Arrhenius 가속 안정성 시험(25℃ 기준 vs 40℃ 가속)에 따른 예상 유통기한을 산출합니다.</p>
+              </div>
             </div>
           </aside>
         </main>
@@ -2833,6 +3011,7 @@ h3 {
           <div class="inquiry-grid" id="inquiryGrid"></div>
         </main>
       </section>
+      </div>
     </div>
 
     <!-- 최종 리포트 모달 -->
@@ -5949,6 +6128,18 @@ window.ASPIRIN_SCIENCE_PACK = {
     renderBatchCompare();
   }
 
+  function switchConsolePane(paneName) {
+    const targetPane = paneName === "downstream" ? "downstream" : "upstream";
+    document.querySelectorAll(".console-tab-btn").forEach((btn) => {
+      const isActive = btn.getAttribute("data-console-pane") === targetPane;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+    document.querySelectorAll(".console-pane").forEach((pane) => {
+      pane.classList.toggle("active", pane.getAttribute("data-console-pane") === targetPane);
+    });
+  }
+
   function activateTab(tabName) {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
     Object.entries(tabs).forEach(([k, p]) => p.classList.toggle("active", k === tabName));
@@ -5986,8 +6177,11 @@ window.ASPIRIN_SCIENCE_PACK = {
 
     if (task.preset) {
       applyPreset(task.preset);
+      switchConsolePane("upstream");
     } else if (task.customControls) {
       applyCustomInquiryControls(task.customControls, task.customLabel || task.title);
+      const hasDownstream = ["packagingType", "storageTemp", "tabletForce"].some((k) => k in task.customControls);
+      switchConsolePane(hasDownstream ? "downstream" : "upstream");
     }
 
     if (task.viewerMode) {
@@ -7939,6 +8133,10 @@ window.ASPIRIN_SCIENCE_PACK = {
 
     document.querySelectorAll(".tab-btn").forEach((button) => {
       button.addEventListener("click", () => activateTab(button.dataset.tab));
+    });
+
+    document.querySelectorAll(".console-tab-btn").forEach((button) => {
+      button.addEventListener("click", () => switchConsolePane(button.getAttribute("data-console-pane")));
     });
 
     document.querySelectorAll("[data-ms-mode]").forEach((btn) => {

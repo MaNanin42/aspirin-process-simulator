@@ -201,3 +201,20 @@ Codex와 Antigravity 간 저장소를 클론·인수인계하며 수행한 모�
   - `node --check data\cox2-5f19-ribbon.js`, `data\science-pack.js`, `script.js` & `node scripts\verify_simulator.mjs` (Scenario A~J): 전체 PASS.
 - **다음 에이전트 인계 사항**:
   - `.gitignore`로 `.venv/`, `_tmp/`, `__pycache__/`, `*.pyc`가 제외되며, `index.html`의 상대경로 자산(`./styles.css`, `./vendor/3Dmol-min.js`, `./data/cox2-5f19-ribbon.js`, `./data/science-pack.js`, `./script.js`)로 GitHub Pages 정적 호스팅에 즉시 호환됩니다.
+
+---
+
+## [Entry 11] 2026-12-06 — Antigravity v2.5.0 (사이드-레일 스튜디오 UI/UX 전면 개편 & 흐름도·QC 레이아웃 개선)
+- **기준 커밋**: `d8c7c07` (`origin/main`)
+- **사용자 선택**: 5종 디자인 시안(로컬 비교 프로토타입) 중 **시안 5(사이드-레일 스튜디오)** 채택 및 본 프로젝트 전면 적용 + `02 전체 흐름도`·`03 QC 분석실` 피드백 반영.
+- **변경 파일**: `index.html`, `styles.css`, `script.js`, `아스피린-공정-시뮬레이터-단일파일.html`, `README.md`, `CHANGELOG.md`, `docs/UPGRADE_LOG.md`
+- **주요 변경 내용**:
+  1. 좌측 고정 사이드-레일(`.studio-rail`, `232px`)에 앱 타이틀(`v2.5`), 번호형 6대 탭(`01~06`), 시간·배속·실행 2×2 버튼, 시나리오 프리셋·목표량·부피 설정을 통합하고 기존 상단 적층 `.topbar`·`.setup-panel` 제거(ID 100% 보존).
+  2. 스틸 틸(`#0d7490`) + 1px 헤어라인 무그림자 디자인 토큰 및 `tabular-nums` 수치 정렬 적용, `1180px`/`980px`/`620px` 반응형 1열·그리드 탭 재배치.
+  3. 우측 제어 콘솔에 `#consoleTabBar`(`반응·분리 제어` ↔ `제형·포장 제어`) 및 `switchConsolePane()` 추가, `launchInquiryTask()` 실행 시 대상 파라미터에 맞춰 제어 콘솔 탭 자동 전환 연동.
+  4. `02 전체 흐름도` `.pfd-interactive-grid` 인스펙터 폭을 `276px`(기존 대비 2/3)로 축소해 좌측 PFD 캔버스(`854.40px`)를 확대하고, `03 QC 분석실` CoA 성적서 `.model-table`에 `min-width: 0; table-layout: fixed;`(컬럼 비율 `31/26/26/17%`)를 적용해 가로 스크롤바 제거.
+- **수행한 빌드/검증 명령 및 결과**:
+  - `node --check data\cox2-5f19-ribbon.js`, `data\science-pack.js`, `script.js`: PASS.
+  - `node scripts\verify_simulator.mjs`: Scenario A~J (10개 시나리오) 전체 PASS.
+  - `.\.venv\Scripts\python.exe scripts\build_single_file.py`: `아스피린-공정-시뮬레이터-단일파일.html` (`1,087,910 bytes`) 재빌드 및 아티팩트 동기화 완료.
+  - 로컬 브라우저 검증(`1440×900` & `900×900`): 콘솔/페이지 에러 `0건`, 가로 오버플로 `0건`, `.studio-rail`·콘솔 탭·`탐구 7` 연동(`pvc`, `40℃`, `3개월`)·`3Dmol.js` COX-2 리본(`650×410`, `.viewer3d-error` 0건)·PFD 인스펙터(`276px`)·QC CoA 테이블 무스크롤(`527px`) 확인 후 임시 서버 종료.

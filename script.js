@@ -1210,6 +1210,18 @@
     renderBatchCompare();
   }
 
+  function switchConsolePane(paneName) {
+    const targetPane = paneName === "downstream" ? "downstream" : "upstream";
+    document.querySelectorAll(".console-tab-btn").forEach((btn) => {
+      const isActive = btn.getAttribute("data-console-pane") === targetPane;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+    document.querySelectorAll(".console-pane").forEach((pane) => {
+      pane.classList.toggle("active", pane.getAttribute("data-console-pane") === targetPane);
+    });
+  }
+
   function activateTab(tabName) {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
     Object.entries(tabs).forEach(([k, p]) => p.classList.toggle("active", k === tabName));
@@ -1247,8 +1259,11 @@
 
     if (task.preset) {
       applyPreset(task.preset);
+      switchConsolePane("upstream");
     } else if (task.customControls) {
       applyCustomInquiryControls(task.customControls, task.customLabel || task.title);
+      const hasDownstream = ["packagingType", "storageTemp", "tabletForce"].some((k) => k in task.customControls);
+      switchConsolePane(hasDownstream ? "downstream" : "upstream");
     }
 
     if (task.viewerMode) {
@@ -3200,6 +3215,10 @@
 
     document.querySelectorAll(".tab-btn").forEach((button) => {
       button.addEventListener("click", () => activateTab(button.dataset.tab));
+    });
+
+    document.querySelectorAll(".console-tab-btn").forEach((button) => {
+      button.addEventListener("click", () => switchConsolePane(button.getAttribute("data-console-pane")));
     });
 
     document.querySelectorAll("[data-ms-mode]").forEach((btn) => {

@@ -8,76 +8,81 @@
   </head>
   <body>
     <div class="app-shell">
-      <header class="topbar">
-        <div>
-          <h1>아스피린 공정 시뮬레이터</h1>
-        </div>
-        <div class="system-panel" aria-label="시뮬레이션 시스템 제어">
-          <div class="timebox">
-            <span>공정 시간</span>
-            <strong id="elapsedTime">00 h</strong>
+      <aside class="studio-rail" aria-label="주 탐색 및 운전 제어">
+        <div class="rail-brand">
+          <div>
+            <h1>아스피린 공정 시뮬레이터</h1>
           </div>
-          <button class="btn primary" id="startBtn" type="button">시작</button>
-          <button class="btn" id="pauseBtn" type="button">일시정지</button>
-          <button class="btn" id="stopBtn" type="button">종료</button>
-          <button class="btn ghost" id="resetBtn" type="button">초기화</button>
-          <button class="btn ghost" id="quickDownloadCsvBtn" type="button">로그 CSV</button>
+          <span class="rail-version">v2.5</span>
         </div>
-      </header>
 
-      <nav class="app-tabs" aria-label="앱 화면 선택">
-        <button class="tab-btn active" type="button" data-tab="simulator">시뮬레이터</button>
-        <button class="tab-btn" type="button" data-tab="flow">전체 흐름도</button>
-        <button class="tab-btn" type="button" data-tab="qc">QC 분석실</button>
-        <button class="tab-btn" type="button" data-tab="science">분자·화공물성</button>
-        <button class="tab-btn" type="button" data-tab="learning">학습</button>
-        <button class="tab-btn" type="button" data-tab="inquiry">탐구</button>
-      </nav>
+        <nav class="app-tabs" aria-label="앱 화면 선택">
+          <button class="tab-btn active" type="button" data-tab="simulator"><span class="tab-no">01</span><span>시뮬레이터</span></button>
+          <button class="tab-btn" type="button" data-tab="flow"><span class="tab-no">02</span><span>전체 흐름도</span></button>
+          <button class="tab-btn" type="button" data-tab="qc"><span class="tab-no">03</span><span>QC 분석실</span></button>
+          <button class="tab-btn" type="button" data-tab="science"><span class="tab-no">04</span><span>분자·화공물성</span></button>
+          <button class="tab-btn" type="button" data-tab="learning"><span class="tab-no">05</span><span>학습</span></button>
+          <button class="tab-btn" type="button" data-tab="inquiry"><span class="tab-no">06</span><span>탐구</span></button>
+        </nav>
 
-      <!-- 1. 시뮬레이터 탭 -->
-      <section class="tab-panel active" id="simulatorTab">
-        <main class="workspace">
-          <section class="setup-panel" aria-label="설비 및 시나리오 설정">
-            <div class="setup-controls">
-              <label>
-                시나리오 프리셋
-                <span>
-                  <select id="presetSelect">
-                    <option value="">사용자 설정</option>
-                    <option value="optimal">표준 최적 운전 (PID)</option>
-                    <option value="runaway">스케일업 열폭주</option>
-                    <option value="mszw">급냉 MSZW 이탈</option>
-                    <option value="hydrolysis">습열 가수분해 OOS</option>
-                    <option value="overdose">비경제 과잉투입</option>
-                  </select>
-                </span>
-              </label>
-              <label>
-                목표 API 생산량
-                <span><input id="targetAmount" type="number" min="10" max="50000" step="10" value="1000" /> kg</span>
-              </label>
-              <label>
-                반응기 부피
-                <span><input id="reactorVolume" type="number" min="100" max="100000" step="100" value="5000" /> L</span>
-              </label>
-              <label>
-                운전 배속
-                <span>
-                  <select id="simSpeed">
-                    <option value="1">1x</option>
-                    <option value="2">2x</option>
-                    <option value="4">4x</option>
-                  </select>
-                </span>
-              </label>
+        <section class="rail-card" aria-label="시뮬레이션 시스템 제어">
+          <div class="rail-time-row">
+            <div class="timebox">
+              <span>공정 시간</span>
+              <strong id="elapsedTime">00 h</strong>
             </div>
-          </section>
+            <label class="rail-speed-box">
+              <span>배속</span>
+              <select id="simSpeed">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="4">4x</option>
+              </select>
+            </label>
+          </div>
+          <div class="rail-btn-grid">
+            <button class="btn primary small" id="startBtn" type="button">시작</button>
+            <button class="btn small" id="pauseBtn" type="button">일시정지</button>
+            <button class="btn small" id="stopBtn" type="button">종료</button>
+            <button class="btn ghost small" id="resetBtn" type="button">초기화</button>
+          </div>
+          <button class="btn ghost small rail-csv-btn" id="quickDownloadCsvBtn" type="button">로그 CSV</button>
+        </section>
 
-          <!-- End-to-End 8단계 밸류체인 상태 바 -->
-          <section class="valuechain-panel" aria-label="원료에서 완제의약품까지 실시간 밸류체인">
-            <div class="valuechain-bar" id="valueChainBar"></div>
-            <span id="releaseBadge" class="status-pill neutral">출하 판정 대기</span>
-          </section>
+        <section class="rail-card" aria-label="설비 및 시나리오 설정">
+          <label class="rail-field">
+            <span>시나리오 프리셋</span>
+            <select id="presetSelect">
+              <option value="">사용자 설정</option>
+              <option value="optimal">표준 최적 운전 (PID)</option>
+              <option value="runaway">스케일업 열폭주</option>
+              <option value="mszw">급냉 MSZW 이탈</option>
+              <option value="hydrolysis">습열 가수분해 OOS</option>
+              <option value="overdose">비경제 과잉투입</option>
+            </select>
+          </label>
+          <div class="rail-field-grid">
+            <label class="rail-field">
+              <span>목표량 (kg)</span>
+              <input id="targetAmount" type="number" min="10" max="50000" step="10" value="1000" />
+            </label>
+            <label class="rail-field">
+              <span>부피 (L)</span>
+              <input id="reactorVolume" type="number" min="100" max="100000" step="100" value="5000" />
+            </label>
+          </div>
+        </section>
+      </aside>
+
+      <div class="studio-main">
+        <!-- 1. 시뮬레이터 탭 -->
+        <section class="tab-panel active" id="simulatorTab">
+          <main class="workspace">
+            <!-- End-to-End 8단계 밸류체인 상태 바 -->
+            <section class="valuechain-panel" aria-label="원료에서 완제의약품까지 실시간 밸류체인">
+              <div class="valuechain-bar" id="valueChainBar"></div>
+              <span id="releaseBadge" class="status-pill neutral">출하 판정 대기</span>
+            </section>
 
           <div class="metrics-grid metrics-grid-6" aria-label="누적 공정 및 출하 성과">
             <div class="metric"><span>누적 API 생산량</span><strong id="totalProduct">0 g</strong></div>
@@ -299,92 +304,99 @@
           </section>
 
           <aside class="control-console" aria-labelledby="controlTitle">
-            <div class="section-head">
+            <div class="section-head compact">
               <div>
                 <h2 id="controlTitle">공정 제어 콘솔</h2>
               </div>
             </div>
 
-            <div class="pid-box" aria-label="반응기 온도 PID 자동 제어">
-              <div class="pid-head">
-                <label class="pid-toggle"><input id="pidEnabled" type="checkbox" /> <strong>반응기 온도 PID 자동 제어</strong></label>
-                <label class="pid-sp">목표 <input id="pidSetpoint" type="number" min="60" max="90" step="1" value="75" /> ℃</label>
-              </div>
-              <p class="muted-note" id="pidReadout">수동 모드: 냉각수 유량 슬라이더를 직접 조작합니다.</p>
-              <details class="pid-tuning">
-                <summary>PID 게인 튜닝 (Kp / Ki / Kd)</summary>
-                <div class="pid-gains">
-                  <label>Kp <input id="pidKp" type="number" min="0.5" max="15" step="0.5" value="4.0" /></label>
-                  <label>Ki <input id="pidKi" type="number" min="0" max="5" step="0.1" value="0.8" /></label>
-                  <label>Kd <input id="pidKd" type="number" min="0" max="5" step="0.2" value="1.0" /></label>
+            <div class="console-tabs" id="consoleTabBar" role="tablist" aria-label="제어 구역 전환">
+              <button class="console-tab-btn active" type="button" role="tab" aria-selected="true" data-console-pane="upstream">반응·분리 제어</button>
+              <button class="console-tab-btn" type="button" role="tab" aria-selected="false" data-console-pane="downstream">제형·포장 제어</button>
+            </div>
+
+            <div class="console-pane active" data-console-pane="upstream">
+              <div class="pid-box" aria-label="반응기 온도 PID 자동 제어">
+                <div class="pid-head">
+                  <label class="pid-toggle"><input id="pidEnabled" type="checkbox" /> <strong>반응기 온도 PID 자동 제어</strong></label>
+                  <label class="pid-sp">목표 <input id="pidSetpoint" type="number" min="60" max="90" step="1" value="75" /> ℃</label>
                 </div>
-              </details>
+                <p class="muted-note" id="pidReadout">수동 모드: 냉각수 유량 슬라이더를 직접 조작합니다.</p>
+                <details class="pid-tuning">
+                  <summary>PID 게인 튜닝 (Kp / Ki / Kd)</summary>
+                  <div class="pid-gains">
+                    <label>Kp <input id="pidKp" type="number" min="0.5" max="15" step="0.5" value="4.0" /></label>
+                    <label>Ki <input id="pidKi" type="number" min="0" max="5" step="0.1" value="0.8" /></label>
+                    <label>Kd <input id="pidKd" type="number" min="0" max="5" step="0.2" value="1.0" /></label>
+                  </div>
+                </details>
+              </div>
+
+              <div class="slider-group">
+                <label for="feedRate"><span>원료 유입 속도</span><strong id="feedRateValue">55 kg/h</strong></label>
+                <input id="feedRate" type="range" min="0" max="100" step="1" value="55" />
+                <p>처리량과 반응기 체류시간(τ = V/F)을 동시에 바꿉니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="coolingFlow"><span>반응기 냉각수 유량</span><strong id="coolingFlowValue">62 %</strong></label>
+                <input id="coolingFlow" type="range" min="0" max="100" step="1" value="62" />
+                <p>발열 반응에서 제거되는 열량을 조절합니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="catalystLoading"><span>촉매 투입량</span><strong id="catalystLoadingValue">45 %</strong></label>
+                <input id="catalystLoading" type="range" min="0" max="100" step="1" value="45" />
+                <p>반응속도를 높이지만 78% 초과 시 부반응 이량체가 증가합니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="reactantRatio"><span>아세트산무수물 투입비</span><strong id="reactantRatioValue">1.08 eq</strong></label>
+                <input id="reactantRatio" type="range" min="80" max="140" step="1" value="108" />
+                <p>살리실산 1 mol 대비 아세트산무수물 당량을 조절합니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="coolingRate"><span>결정화기 냉각 속도</span><strong id="coolingRateValue">58 %</strong></label>
+                <input id="coolingRate" type="range" min="0" max="100" step="1" value="58" />
+                <p>너무 빠르면(&gt;82%) MSZW 이탈로 미세결정이 폭주해 여과·타정이 악화됩니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="filterPressureControl"><span>여과 압력</span><strong id="filterPressureValue">54 %</strong></label>
+                <input id="filterPressureControl" type="range" min="0" max="100" step="1" value="54" />
+                <p>여과 플럭스를 높이지만 과압은 케이크 압축·습윤 수분 편차를 키웁니다.</p>
+              </div>
+
+              <div class="slider-group">
+                <label for="dryerAirTemp"><span>건조기 열풍 온도</span><strong id="dryerAirTempValue">68 ℃</strong></label>
+                <input id="dryerAirTemp" type="range" min="40" max="100" step="1" value="68" />
+                <p>USP 수분(≤0.5%) 달성이 목표지만, 수분 잔존 고온(&gt;80℃)은 가수분해(유리 SA↑)를 유발합니다.</p>
+              </div>
             </div>
 
-            <div class="slider-group">
-              <label for="feedRate"><span>원료 유입 속도</span><strong id="feedRateValue">55 kg/h</strong></label>
-              <input id="feedRate" type="range" min="0" max="100" step="1" value="55" />
-              <p>처리량과 반응기 체류시간(τ = V/F)을 동시에 바꿉니다.</p>
-            </div>
+            <div class="console-pane" data-console-pane="downstream">
+              <div class="slider-group">
+                <label for="tabletForce"><span>타정 압축력</span><strong id="tabletForceValue">14 kN</strong></label>
+                <input id="tabletForce" type="range" min="6" max="24" step="1" value="14" />
+                <p>정제 경도(kp)와 붕해시간(분)을 결정합니다. 과압(&gt;20 kN)은 캡핑·붕해 지연을 유발합니다.</p>
+              </div>
 
-            <div class="slider-group">
-              <label for="coolingFlow"><span>반응기 냉각수 유량</span><strong id="coolingFlowValue">62 %</strong></label>
-              <input id="coolingFlow" type="range" min="0" max="100" step="1" value="62" />
-              <p>발열 반응에서 제거되는 열량을 조절합니다.</p>
-            </div>
+              <div class="slider-group">
+                <label for="packagingType"><span>방습 포장 재질</span><strong id="packagingTypeValue">Alu-Alu PTP</strong></label>
+                <select id="packagingType" class="console-select">
+                  <option value="alu_alu">Alu-Alu 방습 블리스터 (최고 차단)</option>
+                  <option value="pvdc">PVDC 코팅 블리스터 (중간 차단)</option>
+                  <option value="pvc">일반 PVC 블리스터 (수분 투과 높음)</option>
+                </select>
+                <p>포장재의 수분 투과율(WVTR)이 유통 중 가수분해 속도를 결정합니다.</p>
+              </div>
 
-            <div class="slider-group">
-              <label for="catalystLoading"><span>촉매 투입량</span><strong id="catalystLoadingValue">45 %</strong></label>
-              <input id="catalystLoading" type="range" min="0" max="100" step="1" value="45" />
-              <p>반응속도를 높이지만 78% 초과 시 부반응 이량체가 증가합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="reactantRatio"><span>아세트산무수물 투입비</span><strong id="reactantRatioValue">1.08 eq</strong></label>
-              <input id="reactantRatio" type="range" min="80" max="140" step="1" value="108" />
-              <p>살리실산 1 mol 대비 아세트산무수물 당량을 조절합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="coolingRate"><span>결정화기 냉각 속도</span><strong id="coolingRateValue">58 %</strong></label>
-              <input id="coolingRate" type="range" min="0" max="100" step="1" value="58" />
-              <p>너무 빠르면(&gt;82%) MSZW 이탈로 미세결정이 폭주해 여과·타정이 악화됩니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="filterPressureControl"><span>여과 압력</span><strong id="filterPressureValue">54 %</strong></label>
-              <input id="filterPressureControl" type="range" min="0" max="100" step="1" value="54" />
-              <p>여과 플럭스를 높이지만 과압은 케이크 압축·습윤 수분 편차를 키웁니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="dryerAirTemp"><span>건조기 열풍 온도</span><strong id="dryerAirTempValue">68 ℃</strong></label>
-              <input id="dryerAirTemp" type="range" min="40" max="100" step="1" value="68" />
-              <p>USP 수분(≤0.5%) 달성이 목표지만, 수분 잔존 고온(&gt;80℃)은 가수분해(유리 SA↑)를 유발합니다.</p>
-            </div>
-
-            <div class="console-divider">후단 제형 · 포장 · 유통 조건</div>
-
-            <div class="slider-group">
-              <label for="tabletForce"><span>타정 압축력</span><strong id="tabletForceValue">14 kN</strong></label>
-              <input id="tabletForce" type="range" min="6" max="24" step="1" value="14" />
-              <p>정제 경도(kp)와 붕해시간(분)을 결정합니다. 과압(&gt;20 kN)은 캡핑·붕해 지연을 유발합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="packagingType"><span>방습 포장 재질</span><strong id="packagingTypeValue">Alu-Alu PTP</strong></label>
-              <select id="packagingType" class="console-select">
-                <option value="alu_alu">Alu-Alu 방습 블리스터 (최고 차단)</option>
-                <option value="pvdc">PVDC 코팅 블리스터 (중간 차단)</option>
-                <option value="pvc">일반 PVC 블리스터 (수분 투과 높음)</option>
-              </select>
-              <p>포장재의 수분 투과율(WVTR)이 유통 중 가수분해 속도를 결정합니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="storageTemp"><span>유통 보관 온도</span><strong id="storageTempValue">25 ℃</strong></label>
-              <input id="storageTemp" type="range" min="15" max="45" step="1" value="25" />
-              <p>Arrhenius 가속 안정성 시험(25℃ 기준 vs 40℃ 가속)에 따른 예상 유통기한을 산출합니다.</p>
+              <div class="slider-group">
+                <label for="storageTemp"><span>유통 보관 온도</span><strong id="storageTempValue">25 ℃</strong></label>
+                <input id="storageTemp" type="range" min="15" max="45" step="1" value="25" />
+                <p>Arrhenius 가속 안정성 시험(25℃ 기준 vs 40℃ 가속)에 따른 예상 유통기한을 산출합니다.</p>
+              </div>
             </div>
           </aside>
         </main>
@@ -669,6 +681,7 @@
           <div class="inquiry-grid" id="inquiryGrid"></div>
         </main>
       </section>
+      </div>
     </div>
 
     <!-- 최종 리포트 모달 -->
