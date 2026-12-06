@@ -1,0 +1,5 @@
+Notified user and recorded terms of use at 2026-12-06T15:08:30+09:00.
+- RDKit: BSD 3-Clause License (https://www.rdkit.org/)
+- PubChem PUG REST: https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines
+- ChEMBL / EMBL-EBI: CC BY-SA 3.0 (https://chembl.gitbook.io/chembl-interface-documentation)
+- NIST Chemistry WebBook: https://webbook.nist.gov/chemistry/

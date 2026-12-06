@@ -1,0 +1,4 @@
+Notified user and recorded terms of use at 2026-12-06T15:08:30+09:00.
+- OpenAlex Help & Terms:
+  https://help.openalex.org/
+  Note: Metadata is CC0; individual paper licenses are checked per work.

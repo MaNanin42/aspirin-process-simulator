@@ -198,5 +198,5 @@
   <text class="text small" x="118" y="1000">위험: 열폭주, 결정화 지연, 필터 막힘, 건조 과열, 품질 부적합</text>
 
   <rect class="panel" x="82" y="1062" width="1470" height="54" rx="12" />
-  <text class="text small" x="110" y="1096">참고: 시뮬레이터는 원료 용해~건조까지의 아스피린 원료의약품 제조 공정을 중심으로 계산하고, 실제 생산에서 붙을 수 있는 제형화·포장 단계까지 함께 보여줍니다.</text>
+  <text class="text small" x="110" y="1096">v2.0 End-to-End 화학공학 모델: 원료 준비~건조(API), 약전 QC(MoNA MS/MS·FeCl3), 분쇄·혼합·타정·방습포장 완제의약품 출하까지 연동 계산합니다.</text>
 </svg>

@@ -1,0 +1,4 @@
+Notified user and recorded terms of use at 2026-12-06T15:08:30+09:00.
+- openFDA API Terms & License:
+  https://open.fda.gov/apis/
+  https://open.fda.gov/license

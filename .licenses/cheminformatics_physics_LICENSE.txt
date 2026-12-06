@@ -1,0 +1,6 @@
+Notified user and recorded terms of use at 2026-12-06T15:08:30+09:00.
+- RDKit: BSD 3-Clause License (https://www.rdkit.org/)
+- AutoDock Vina: Apache 2.0 (Trott & Olson 2010; Eberhardt et al. 2021)
+- Open Babel: GPLv2 (https://openbabel.org/)
+- OpenMM & PDBFixer: MIT / LGPL (Eastman et al. 2017)
+- RCSB PDB: https://www.rcsb.org/pages/policies

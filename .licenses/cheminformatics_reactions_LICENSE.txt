@@ -1,0 +1,4 @@
+Notified user and recorded terms of use at 2026-12-06T15:08:30+09:00.
+- RDKit: BSD 3-Clause License (https://www.rdkit.org/)
+- Open Reaction Database (ORD): CC BY-SA 4.0 (https://open-reaction-database.org)
+- PubChem PUG REST: https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines

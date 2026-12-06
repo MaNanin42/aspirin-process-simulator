@@ -1,0 +1,4 @@
+Notified user and recorded terms of use at 2026-12-06T15:08:30+09:00.
+- PubChem PUG REST & Citation Guidelines:
+  https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines
+  https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest

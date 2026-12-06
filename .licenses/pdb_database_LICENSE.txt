@@ -1,0 +1,3 @@
+Notified user and recorded terms of use at 2026-12-06T15:08:30+09:00.
+- RCSB PDB Usage Policy:
+  https://www.rcsb.org/pages/usage-policy
